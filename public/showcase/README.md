@@ -17,6 +17,7 @@ One custom page per game. Open this file to see what exists and what is still mi
 | Batman: Arkham Knight | 208650 | `games/batman-arkham-knight.js` | `themes/batman-arkham-knight.css` | `batman-arkham-knight/` | Live. Add photos. |
 | Call of Duty: Modern Warfare | 2000950 | `games/call-of-duty-modern-warfare.js` | `themes/call-of-duty-modern-warfare.css` | `call-of-duty-modern-warfare/` | Live. Add photos. |
 | Grand Theft Auto V | 271590 | `games/grand-theft-auto-v.js` | `themes/grand-theft-auto-v.css` | `grand-theft-auto-v/` | Live. Add photos. |
+| The Last of Us Part I | 1888930 | `games/the-last-of-us-part-i.js` | `themes/the-last-of-us-part-i.css` | `the-last-of-us-part-i/` | Live. Add photos. |
 | Wuthering Waves | 3513350 | - | - | `wuthering-waves/` | Photo only (no showcase). Set in `CARD_PHOTOS`. |
 
 Status values: Idea, In progress, Live, Live + photos, Photo only.
@@ -92,3 +93,7 @@ To use a new photo for a game, drop it in its media folder and point `GAME_PHOTO
 ## Change the Top 5
 
 Edit the appids in the `TOP5` list at the top of `public/top5.js`.
+
+## Optional config fields
+- `featuredAchievements: ["Name", ...]` shows those achievements first in a "Featured" block (matched by name, ignoring case and punctuation).
+- `notes: true` also shows the personal notes from the tracker on the page (they are only available while logged in as the owner).

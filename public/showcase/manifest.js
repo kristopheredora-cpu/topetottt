@@ -11,7 +11,8 @@ const SHOWCASE_MANIFEST = [
   "resident-evil-2",
   "batman-arkham-knight",
   "call-of-duty-modern-warfare",
-  "grand-theft-auto-v"
+  "grand-theft-auto-v",
+  "the-last-of-us-part-i"
 ];
 
 // Main photo per game, by Steam appid. The Top 5 and the Showcase slices use these first.
@@ -26,6 +27,7 @@ const GAME_PHOTOS = {
   952060: "/media/resident-evil-3/re3.jpg"
   // 883710: "/media/resident-evil-2/<file>.jpg",    Resident Evil 2
   // 208650: "/media/batman-arkham-knight/<file>.jpg", Batman: Arkham Knight
+  // 1888930: "/media/the-last-of-us-part-i/<file>.jpg", The Last of Us Part I
   // 271590: "/media/grand-theft-auto-v/<file>.jpg", Grand Theft Auto V
   // 2000950: "/media/call-of-duty-modern-warfare/<file>.jpg", Call of Duty: Modern Warfare
 };

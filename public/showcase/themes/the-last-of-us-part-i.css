@@ -1,0 +1,96 @@
+/* The Last of Us Part I showcase: an overgrown Firefly field journal. Scoped to .theme-the-last-of-us-part-i.
+   Palette: damp forest charcoal #0c100e, weathered moss #2d3b32, rust #c88a4b, amber #d99b52, distressed off-white #e8e4d9.
+   Layout: thin weathered borders and tracked uppercase labels, a torn-page cover, a handwritten review taped to the page,
+   featured achievements first, field photos with caption numbers. Drifting spores and a flashlight glow sit over the hero. */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Archivo+Narrow:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+
+.showcase.theme-the-last-of-us-part-i{--char:#0c100e;--moss:#2d3b32;--rust:#c88a4b;--amber:#d99b52;--bone:#e8e4d9;background:#0c100e;font-family:"Inter",sans-serif}
+.theme-the-last-of-us-part-i h2,.theme-the-last-of-us-part-i .sc-ring-num,.theme-the-last-of-us-part-i .sc-stat strong{font-family:"Archivo Narrow",sans-serif}
+
+/* Film grain over the whole page (below the intro overlay) */
+.showcase.theme-the-last-of-us-part-i::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+
+/* Hero: a flashlight beam, a dark vignette, and drifting Cordyceps spores */
+.theme-the-last-of-us-part-i .sc-hero{overflow:hidden}
+.theme-the-last-of-us-part-i .sc-hero-art{filter:saturate(.75) contrast(1.08) brightness(.8) sepia(.12)}
+.theme-the-last-of-us-part-i .sc-hero::before{background:radial-gradient(ellipse 55% 85% at 80% 12%,rgba(232,228,217,.16),transparent 62%),radial-gradient(circle at 50% 55%,transparent 38%,#0c100e 100%),linear-gradient(90deg,#0c100ef2,#0c100e80 55%,transparent),linear-gradient(0deg,#0c100e 0,#0c100e00 60%)}
+.theme-the-last-of-us-part-i .sc-hero::after{background-image:radial-gradient(2px 2px at 12% 22%,#d99b52cc,transparent),radial-gradient(1.5px 1.5px at 34% 64%,#e8e4d9aa,transparent),radial-gradient(2.5px 2.5px at 58% 38%,#c88a4bbb,transparent),radial-gradient(1.5px 1.5px at 76% 78%,#d99b52aa,transparent),radial-gradient(2px 2px at 90% 30%,#e8e4d999,transparent),radial-gradient(1.5px 1.5px at 22% 86%,#d99b52aa,transparent),radial-gradient(1px 1px at 46% 12%,#e8e4d9aa,transparent),radial-gradient(2px 2px at 68% 54%,#c88a4b99,transparent);
+  background-size:560px 560px,560px 560px,560px 560px,560px 560px,560px 560px,820px 820px,820px 820px,820px 820px;animation:tlou-spores 46s linear infinite}
+@keyframes tlou-spores{to{background-position:0 -560px,0 -560px,0 -560px,0 -560px,0 -560px,0 -820px,0 -820px,0 -820px}}
+.theme-the-last-of-us-part-i .sc-hero-body::before{content:"FIREFLY FIELD JOURNAL · PART I";display:block;margin-bottom:16px;font:600 12px "Archivo Narrow",sans-serif;letter-spacing:.38em;color:var(--rust)}
+.theme-the-last-of-us-part-i .sc-title{font:900 clamp(40px,7.5vw,88px) "Playfair Display",serif;letter-spacing:.04em;text-transform:uppercase;color:var(--bone);text-shadow:0 2px 0 #000,0 0 34px #c88a4b33}
+.theme-the-last-of-us-part-i .sc-tagline{font:500 15px "Archivo Narrow",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--bone);padding-left:14px;border-left:1px solid var(--rust)}
+.theme-the-last-of-us-part-i .sc-back{border-radius:0;border:1px solid #e8e4d944;background:#0c100ecc;color:var(--bone);font:600 12px "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.theme-the-last-of-us-part-i .sc-back:hover{border-color:var(--rust)}
+.theme-the-last-of-us-part-i .sc-btn{border-radius:0;border:1px solid var(--rust);background:var(--rust);color:#14100a;box-shadow:none;font:700 13px "Archivo Narrow",sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.theme-the-last-of-us-part-i .sc-btn.ghost{background:transparent;color:var(--bone);border-color:#e8e4d966}
+.theme-the-last-of-us-part-i .sc-done-pill{border-radius:0;background:var(--amber);color:#14100a;font:700 13px "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:0 0 24px #d99b5266}
+
+/* Body */
+.theme-the-last-of-us-part-i .sc-body{background:radial-gradient(900px 420px at 50% 100%,#2d3b3266,transparent),linear-gradient(180deg,#0c100e,#0e1411)}
+.theme-the-last-of-us-part-i .sc-body h3{display:flex;align-items:center;gap:14px;font:600 12px "Archivo Narrow",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--rust)}
+.theme-the-last-of-us-part-i .sc-body h3::after{content:"";flex:1;height:1px;background:#c88a4b55}
+.theme-the-last-of-us-part-i .sc-desc{max-width:none;padding:22px 26px;border:1px solid #c88a4b44;border-left:3px solid var(--rust);background:linear-gradient(180deg,#141b17,#101612);color:#d7d3c6;font:400 17px/1.85 "Playfair Display",serif}
+.theme-the-last-of-us-part-i .sc-stats{gap:0;border:1px solid #c88a4b55}
+.theme-the-last-of-us-part-i .sc-stat{padding:16px;border:0;border-right:1px solid #c88a4b33;border-radius:0;background:#0f1512}
+.theme-the-last-of-us-part-i .sc-stat:last-child{border-right:0}
+.theme-the-last-of-us-part-i .sc-stat span{font:600 11px "Archivo Narrow",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#8d978d}
+.theme-the-last-of-us-part-i .sc-stat strong{font-size:28px;font-weight:600;letter-spacing:.02em;color:var(--bone);font-variant-numeric:tabular-nums}
+
+/* The review: a handwritten page taped into the journal */
+.theme-the-last-of-us-part-i .sc-review{position:relative;margin:26px 0 32px;padding:24px 26px 18px;border:0;border-radius:2px;background:var(--bone);color:#1a1814;font:700 26px/1.3 "Caveat",cursive;transform:rotate(-.8deg);box-shadow:0 16px 34px #000a}
+.theme-the-last-of-us-part-i .sc-review::before{content:"";position:absolute;top:-11px;left:50%;width:90px;height:22px;margin-left:-45px;background:#c88a4bcc;transform:rotate(2deg)}
+.theme-the-last-of-us-part-i .sc-review small{display:block;margin-top:10px;font:600 11px "Archivo Narrow",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#6a5a3d}
+.theme-the-last-of-us-part-i .sc-notes{margin:0 0 32px;padding:22px 24px;border:1px solid #c88a4b44;background-color:#121a15;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#e8e4d90d 31px 32px)}
+.theme-the-last-of-us-part-i .sc-notes h3{margin-bottom:12px}
+.theme-the-last-of-us-part-i .sc-notes p{margin:0;font:500 22px/32px "Caveat",cursive;color:var(--bone);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Cover and details */
+.theme-the-last-of-us-part-i .sc-aside::before{content:"FIREFLY FILE · LOG 01";font:600 11px "Archivo Narrow",sans-serif;letter-spacing:.34em;color:var(--rust);padding-bottom:10px;border-bottom:1px solid #c88a4b55}
+.showcase.theme-the-last-of-us-part-i .sc-cover{border:0;border-radius:0;box-shadow:none;filter:saturate(.85) contrast(1.05);clip-path:polygon(0 2%,6% 0,14% 2%,23% 0,33% 2%,44% 0,55% 2%,66% 0,77% 2%,88% 0,100% 2%,100% 98%,92% 100%,80% 98%,68% 100%,56% 98%,44% 100%,31% 98%,18% 100%,7% 98%,0 100%)}
+.theme-the-last-of-us-part-i .sc-details{gap:0}
+.theme-the-last-of-us-part-i .sc-details>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed #c88a4b44}
+.theme-the-last-of-us-part-i .sc-details dt{font:600 11px "Archivo Narrow",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--rust)}
+.theme-the-last-of-us-part-i .sc-details dd{margin:0;text-align:right;font-size:13px;color:var(--bone)}
+
+/* Achievements: the featured five first, then the whole list */
+.theme-the-last-of-us-part-i .sc-ach{border-radius:0;border:1px solid #c88a4b55;background:#0f1512}
+.showcase.done.theme-the-last-of-us-part-i .sc-ach{border-color:var(--amber);box-shadow:0 0 40px #d99b5222}
+.showcase.theme-the-last-of-us-part-i:not(.done) .sc-ring .val{stroke:var(--amber);filter:drop-shadow(0 0 6px #d99b5266)}
+.theme-the-last-of-us-part-i .sc-ring .track{stroke:#e8e4d914}
+.theme-the-last-of-us-part-i .sc-ring circle{stroke-width:6}
+.theme-the-last-of-us-part-i .sc-ring-num{font-size:30px;font-weight:600;color:var(--bone)}
+.theme-the-last-of-us-part-i .sc-ach-head h3{font-size:12px}
+.theme-the-last-of-us-part-i .sc-complete{border-radius:0;border:1px solid var(--amber);background:#d99b5214;color:var(--amber);font:600 13px "Archivo Narrow",sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.theme-the-last-of-us-part-i .sc-featured{margin:20px 0 6px;padding:16px;border:1px solid #c88a4b66;background:linear-gradient(180deg,#d99b5212,transparent)}
+.theme-the-last-of-us-part-i .sc-featured h4{margin:0 0 14px;font:600 11px "Archivo Narrow",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--amber)}
+.theme-the-last-of-us-part-i .sc-featured-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.theme-the-last-of-us-part-i .sc-fa{position:relative;display:flex;flex-direction:column;gap:7px;padding:14px 12px;border:1px solid #e8e4d91f;background:#0c100e}
+.theme-the-last-of-us-part-i .sc-fa img{width:46px;height:46px;object-fit:cover;filter:grayscale(1) brightness(.65)}
+.theme-the-last-of-us-part-i .sc-fa strong{font:600 14px "Archivo Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.theme-the-last-of-us-part-i .sc-fa small{font-size:11px;line-height:1.4;color:#9aa398}
+.theme-the-last-of-us-part-i .sc-fa .mark{position:absolute;top:8px;right:10px;color:var(--amber)}
+.theme-the-last-of-us-part-i .sc-fa.unlocked{border-color:#d99b5299}
+.theme-the-last-of-us-part-i .sc-fa.unlocked img{filter:none}
+.theme-the-last-of-us-part-i .sc-chip{border-radius:0;font:600 11px "Archivo Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.theme-the-last-of-us-part-i .sc-chip.active{background:var(--rust);border-color:var(--rust);color:#14100a}
+.theme-the-last-of-us-part-i .sc-ach-grid{grid-template-columns:1fr 1fr;gap:6px}
+.theme-the-last-of-us-part-i .sc-ach-tile{border-radius:0;border:1px solid #e8e4d914;background:transparent}
+.theme-the-last-of-us-part-i .sc-ach-tile.unlocked{border-left:2px solid var(--amber);background:#d99b520d}
+.theme-the-last-of-us-part-i .sc-ach-tile img{border-radius:0}
+.theme-the-last-of-us-part-i .sc-ach-tile.locked img{filter:grayscale(1) brightness(.7);opacity:.5}
+.theme-the-last-of-us-part-i .sc-ach-tile .mark{font-size:12px;color:var(--amber)}
+
+/* Field photos */
+.theme-the-last-of-us-part-i .sc-gallery-grid{counter-reset:photo}
+.theme-the-last-of-us-part-i .sc-gallery figure{position:relative;counter-increment:photo;border-radius:0;border:1px solid #e8e4d933;filter:saturate(.7) sepia(.15) brightness(.9);transition:filter .4s}
+.theme-the-last-of-us-part-i .sc-gallery figure:hover{filter:none}
+.theme-the-last-of-us-part-i .sc-gallery figure::after{content:"FIELD PHOTO " counter(photo,decimal-leading-zero);position:absolute;left:10px;bottom:8px;z-index:2;font:600 10px "Archivo Narrow",sans-serif;letter-spacing:.24em;color:var(--bone);text-shadow:0 1px 4px #000}
+
+@media(max-width:900px){.theme-the-last-of-us-part-i .sc-ach-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.theme-the-last-of-us-part-i .sc-hero::after{animation:none}}
+
+/* Library card */
+.showcase-card.theme-the-last-of-us-part-i{border-bottom-color:#c88a4b}
+.showcase-card.theme-the-last-of-us-part-i .card-badge{border-radius:0;background:#c88a4b;color:#14100a;font-family:"Archivo Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.showcase-card.theme-the-last-of-us-part-i.done{border-bottom-color:#d99b52}

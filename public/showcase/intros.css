@@ -6,6 +6,9 @@
 @property --slash { syntax: "<percentage>"; inherits: false; initial-value: -6%; }
 @property --scan  { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 
+@property --fx  { syntax: "<percentage>"; inherits: false; initial-value: 12%; }
+@property --fr  { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
 @media (prefers-reduced-motion: no-preference) {
 
 /* ---------- Cyberpunk 2077: signal glitch ---------- */
@@ -174,5 +177,21 @@
 .theme-grand-theft-auto-v .sc-brand{animation:gta-slam .5s cubic-bezier(.2,1.5,.4,1) 1.2s backwards}
 @keyframes gta-slam{from{opacity:0;transform:scale(1.8) rotate(-4deg)}}
 .theme-grand-theft-auto-v .sc-tagline,.theme-grand-theft-auto-v .sc-actions{animation:rdr-fade .7s ease-out 1.55s backwards}
+
+/* ---------- The Last of Us Part I: the dark lifts slowly under a sweeping flashlight while amber spores drift up, then the title fades in ---------- */
+.showcase.theme-the-last-of-us-part-i::before{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;background:#040605;
+  -webkit-mask-image:radial-gradient(ellipse 120% 100% at var(--fx) 55%,transparent var(--fr),#000 calc(var(--fr) + 34%));mask-image:radial-gradient(ellipse 120% 100% at var(--fx) 55%,transparent var(--fr),#000 calc(var(--fr) + 34%));
+  animation:tlou-reveal 3.8s cubic-bezier(.45,.05,.25,1) .2s both}
+@keyframes tlou-reveal{from{--fx:12%;--fr:0%}40%{--fx:58%;--fr:20%}to{--fx:88%;--fr:120%;visibility:hidden}}
+.theme-the-last-of-us-part-i .sc-hero-art{animation:tlou-grade 4s ease-out backwards}
+@keyframes tlou-grade{0%{filter:brightness(.2) saturate(.3) sepia(.45)}100%{filter:saturate(.75) contrast(1.08) brightness(.8) sepia(.12)}}
+.theme-the-last-of-us-part-i .sc-top::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(3px 3px at 14% 80%,#f0b36a,transparent),radial-gradient(2px 2px at 27% 62%,#d99b52,transparent),radial-gradient(3px 3px at 41% 88%,#e8e4d9,transparent),radial-gradient(2px 2px at 55% 70%,#f0b36a,transparent),radial-gradient(3px 3px at 69% 90%,#d99b52,transparent),radial-gradient(2px 2px at 82% 66%,#e8e4d9,transparent),radial-gradient(2px 2px at 92% 84%,#f0b36a,transparent),radial-gradient(3px 3px at 6% 58%,#d99b52,transparent);
+  animation:tlou-motes 7s ease-out .4s both}
+@keyframes tlou-motes{from{opacity:0;transform:translateY(60px)}20%{opacity:1}to{opacity:0;transform:translateY(-190px)}}
+.theme-the-last-of-us-part-i .sc-brand{animation:tlou-title 2.4s ease-out 1.8s backwards}
+@keyframes tlou-title{from{opacity:0;letter-spacing:.2em;filter:blur(9px)}}
+.theme-the-last-of-us-part-i .sc-tagline{animation:rdr-fade 1.2s ease-out 2.8s backwards}
+.theme-the-last-of-us-part-i .sc-actions{animation:rdr-fade 1s ease-out 3.2s backwards}
 
 }

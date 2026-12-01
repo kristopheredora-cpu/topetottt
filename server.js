@@ -86,8 +86,23 @@ const apiHits = windowCounter(60 * 1000);          // every /api request
 const achievementHits = windowCounter(60 * 1000);  // the Steam-heavy achievements endpoint
 const authFailures = windowCounter(15 * 60 * 1000); // wrong owner tokens
 
+// While you work on your own computer, nothing should rate-limit you or lock you out.
+// This only applies to requests that really come from this machine (not through a proxy), and never when NODE_ENV=production.
+// Set SKIP_LOCAL_RATE_LIMIT=false to test the limits locally.
+const SKIP_LOCAL_LIMITS = process.env.NODE_ENV !== "production" && !/^(0|false|no)$/i.test(process.env.SKIP_LOCAL_RATE_LIMIT || "");
+function isLocalRequest(req) {
+  if (!SKIP_LOCAL_LIMITS || req.headers["x-forwarded-for"]) return false;
+  const address = req.socket?.remoteAddress || "";
+  return address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1";
+}
+function tooMany(res, message, retryAfterSeconds) {
+  res.set("Retry-After", String(retryAfterSeconds));
+  return res.status(429).json({ error: message });
+}
+
 app.use("/api", (req, res, next) => {
-  if (apiHits.add(req.ip) > 600) return res.status(429).json({ error: "Too many requests. Slow down a little." });
+  if (isLocalRequest(req)) return next();
+  if (apiHits.add(req.ip) > 600) return tooMany(res, "Too many requests. Slow down a little.", 60);
   next();
 });
 
@@ -194,12 +209,14 @@ function requireAdmin(req, res, next) {
   if (!ADMIN_TOKEN) {
     return res.status(503).json({ error: "Editing is disabled until ADMIN_TOKEN is set in .env." });
   }
-  if (authFailures.count(req.ip) >= 8) {
-    return res.status(429).json({ error: "Too many wrong tokens. Try again in 15 minutes." });
+  const local = isLocalRequest(req);
+  if (!local && authFailures.count(req.ip) >= 8) {
+    return tooMany(res, "Too many wrong tokens. Try again in 15 minutes.", 15 * 60);
   }
   if (!isAdmin(req)) {
-    authFailures.add(req.ip);
-    return res.status(401).json({ error: "Admin token is missing or incorrect." });
+    const supplied = req.get("x-admin-token");
+    if (supplied && !local) authFailures.add(req.ip); // only a wrong token counts as a failed attempt, a missing one does not
+    return res.status(401).json({ error: supplied ? "That owner token isn't right." : "Owner token missing. Log in as the owner first." });
   }
   next();
 }
@@ -385,7 +402,7 @@ app.get("/api/recent", async (req, res, next) => {
 
 app.get("/api/games/:appid/achievements", async (req, res, next) => {
   try {
-    if (achievementHits.add(req.ip) > 240) return res.status(429).json({ error: "Too many achievement requests. Try again in a minute." });
+    if (!isLocalRequest(req) && achievementHits.add(req.ip) > 240) return tooMany(res, "Too many achievement requests. Try again in a minute.", 60);
     const appid = safeInt(req.params.appid, 1, 2147483647);
     if (!appid) return res.status(400).json({ error: "Invalid app ID." });
 

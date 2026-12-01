@@ -13,7 +13,7 @@ function loadThemeCss(href) {
 
 function registerShowcase(appid, cfg) {
   SHOWCASES[appid] = cfg;
-  loadThemeCss(cfg.css ? `${cfg.css}?v=19` : cfg.css); // ?v= makes browsers pick up redesigned themes
+  loadThemeCss(cfg.css ? `${cfg.css}?v=20` : cfg.css); // ?v= makes browsers pick up redesigned themes
   document.dispatchEvent(new CustomEvent("showcase:changed"));
 }
 
@@ -51,7 +51,7 @@ gameImage = function (game) {
 const scLink = document.createElement("link");
 scLink.rel = "stylesheet"; scLink.href = "/showcase/showcase.css";
 document.head.append(scLink);
-loadThemeCss("/showcase/intros.css?v=19"); // opening animations for each game page
+loadThemeCss("/showcase/intros.css?v=20"); // opening animations for each game page
 document.body.insertAdjacentHTML("beforeend", '<dialog id="showcase-dialog" class="showcase" aria-label="Game showcase"></dialog>');
 
 // Renders the Showcase section on the home page as expanding slices
@@ -103,7 +103,7 @@ function renderShowcase() {
   });
 }
 
-function showcaseAchievements(data, panel) {
+function showcaseAchievements(data, panel, cfg = {}) {
   if (!data.supported) {
     panel.innerHTML = '<div class="notice">Steam does not expose achievements for this game, or your game details are private.</div>';
     return;
@@ -111,6 +111,14 @@ function showcaseAchievements(data, panel) {
   const done = data.total > 0 && data.unlocked === data.total;
   const circ = 2 * Math.PI * 50;
   const list = data.achievements.slice().sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
+  // Optional: a showcase can name achievements to feature (cfg.featuredAchievements). Matching ignores case and punctuation.
+  const norm = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const featured = [...new Set((cfg.featuredAchievements || []).map((name) => {
+    const wanted = norm(name);
+    return data.achievements.find((a) => norm(a.name) === wanted) || data.achievements.find((a) => norm(a.name).includes(wanted));
+  }).filter(Boolean))];
+  const featuredHtml = featured.length ? `<div class="sc-featured"><h4>Featured achievements</h4><div class="sc-featured-row">${featured.map((a) => `<div class="sc-fa ${a.unlocked ? "unlocked" : "locked"}">
+      ${a.icon ? `<img loading="lazy" src="${escapeHtml(a.icon)}" alt="">` : ""}<strong>${escapeHtml(a.name)}</strong><small>${escapeHtml(a.description || (a.unlocked ? "Unlocked" : "Hidden achievement"))}</small><span class="mark">${a.unlocked ? "✓" : ""}</span></div>`).join("")}</div></div>` : "";
   let filter = "all";
   const tile = (a) => `<div class="sc-ach-tile ${a.unlocked ? "unlocked" : "locked"}">
       ${a.icon ? `<img loading="lazy" src="${escapeHtml(a.icon)}" alt="">` : '<span class="noicon">🏆</span>'}
@@ -125,6 +133,7 @@ function showcaseAchievements(data, panel) {
       <div><h3>${data.unlocked} of ${data.total} achievements</h3><p>${done ? "Every achievement unlocked." : `${data.total - data.unlocked} left to unlock.`}</p></div>
     </div>
     ${done ? '<div class="sc-complete">100% complete. Every achievement in this game is unlocked.</div>' : ""}
+    ${featuredHtml}
     <div class="sc-chips"><button class="sc-chip" data-f="all">All ${data.total}</button><button class="sc-chip" data-f="unlocked">Unlocked ${data.unlocked}</button><button class="sc-chip" data-f="locked">Locked ${data.total - data.unlocked}</button></div>
     <div class="sc-ach-grid"></div>`;
   panel.querySelectorAll(".sc-chip").forEach((c) => c.addEventListener("click", () => { filter = c.dataset.f; draw(); }));
@@ -173,6 +182,7 @@ async function openShowcase(appid) {
           <div class="sc-stat"><span>My rating</span><strong>${escapeHtml(rating)}</strong></div>
         </div>
         ${entry?.review ? `<div class="sc-review">${escapeHtml(entry.review)}<small>My review</small></div>` : ""}
+        ${cfg.notes && entry?.notes ? `<div class="sc-notes"><h3>Notes</h3><p>${escapeHtml(entry.notes)}</p></div>` : ""}
         <div class="sc-ach" id="sc-ach"><p class="muted">Loading achievements…</p></div>
         <div class="sc-gallery"><h3>Screenshots</h3><div class="sc-gallery-grid">
           ${(cfg.photos || []).map((p) => `<figure>${artImg("", media(p), "")}</figure>`).join("")}
@@ -191,7 +201,7 @@ async function openShowcase(appid) {
   try {
     const data = await api(`/api/games/${appid}/achievements`);
     if (state.selectedGame?.appid !== appid || !dlg.open) return;
-    showcaseAchievements(data, $("#sc-ach"));
+    showcaseAchievements(data, $("#sc-ach"), cfg);
   } catch (error) {
     $("#sc-ach").innerHTML = `<div class="notice">Couldn't load achievements: ${escapeHtml(error.message)}</div>`;
   }

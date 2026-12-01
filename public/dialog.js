@@ -1,6 +1,6 @@
 // Game details dialog: a launcher-style card for every game without a showcase page,
 // and for "Edit tracker entry" on showcase pages. Loads right after app.js.
-// Saving still goes through app.js's saveTrackerEntry, so the tracker API is untouched.
+// Saving is handled here (saveFromDialog) so it can never fire twice and always explains a failure.
 const DLG_FALLBACK = "const f=(this.dataset.fb||'').split('|').filter(Boolean);if(f.length){this.src=f.shift();this.dataset.fb=f.join('|')}else{this.style.visibility='hidden'}";
 const dlgChain = (urls, cls = "") => {
   const [first, ...rest] = urls;
@@ -39,6 +39,65 @@ function dialogAchievements(data, panel) {
   };
   panel.querySelectorAll(".gd-filter button").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; draw(); }));
   draw();
+}
+
+let dialogSaving = false;
+async function saveFromDialog(form) {
+  if (dialogSaving) return; // a save is already in flight
+  const game = state.selectedGame;
+  if (!game) return;
+  const button = form.querySelector("button[type=submit]");
+  const errorBox = form.querySelector(".gd-error");
+  const fail = (message) => { if (errorBox) { errorBox.textContent = message; errorBox.hidden = false; } toast(message); };
+  if (errorBox) errorBox.hidden = true;
+
+  const data = new FormData(form);
+  const typed = String(data.get("adminToken") || "").trim();
+  const token = typed || state.adminToken;
+  if (!token) return fail("Log in as the owner first (profile menu, then Owner login), or type your admin token.");
+  const ratingText = String(data.get("rating") || "").trim();
+  let rating = null;
+  if (ratingText !== "") {
+    rating = Number(ratingText);
+    if (!Number.isFinite(rating) || rating < 0 || rating > 10) return fail("Rating must be a number from 0 to 10.");
+  }
+  const payload = { status: data.get("status"), rating, review: String(data.get("review") || ""), notes: String(data.get("notes") || "") };
+
+  dialogSaving = true;
+  const label = button ? button.textContent : "";
+  if (button) { button.disabled = true; button.textContent = "Saving…"; }
+  try {
+    const response = await fetch(`/api/tracker/${game.appid}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-admin-token": token },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401 && !typed && state.adminToken) { // the saved owner session is no longer valid
+        state.adminToken = "";
+        try { sessionStorage.removeItem("portfolioAdminToken"); } catch (error) { /* ignore */ }
+        document.documentElement.classList.remove("is-owner");
+        throw new Error("Your owner session isn't valid any more. Log in again from the profile menu.");
+      }
+      const wait = Number(response.headers.get("Retry-After"));
+      const hint = response.status === 429 && wait && !/try again/i.test(result.error || "") ? ` Try again in about ${Math.max(1, Math.ceil(wait / 60))} min.` : "";
+      throw new Error(`${result.error || `Could not save (HTTP ${response.status}).`}${hint}`);
+    }
+    state.adminToken = token;
+    try { sessionStorage.setItem("portfolioAdminToken", token); } catch (error) { /* ignore */ }
+    document.documentElement.classList.add("is-owner");
+    state.tracker[String(game.appid)] = result.entry;
+    [renderStats, renderLibrary, renderTracker].forEach((render) => { try { render(); } catch (error) { console.error(error); } });
+    toast("Tracker entry saved.");
+    $("#game-dialog").close();
+  } catch (error) {
+    fail(error.name === "TimeoutError" ? "The server took too long to answer. Try again." : (error.message || "Could not save."));
+  } finally {
+    dialogSaving = false;
+    if (button) { button.disabled = false; button.textContent = label; }
+  }
 }
 
 openGame = async function (appid) {
@@ -94,13 +153,24 @@ openGame = async function (appid) {
           <label>Review<textarea name="review" maxlength="3000" placeholder="What did you think of this game?">${escapeHtml(entry.review || "")}</textarea></label>
           <label>Personal notes<textarea name="notes" maxlength="3000" placeholder="Progress, endings, DLC, things to remember…">${escapeHtml(entry.notes || "")}</textarea></label>
           <button class="button button-primary" type="submit">Save tracker entry</button>
+          <p class="gd-error" role="alert" hidden></p>
           <p class="muted">The admin token is only sent with the save request. It is held in this tab's session after a successful save.</p>
         </form>` : visitorPanel}
       </div>
     </div>`;
   dialog.showModal();
   dialog.scrollTop = 0;
-  $("#tracker-form").addEventListener("submit", saveTrackerEntry);
+  // One save handler for the whole dialog, bound once. Capture phase, so any other submit handler on the form never runs.
+  if (!dialog.dataset.saveBound) {
+    dialog.dataset.saveBound = "1";
+    dialog.addEventListener("submit", (event) => {
+      const form = event.target.closest && event.target.closest("#tracker-form");
+      if (!form) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      saveFromDialog(form);
+    }, true);
+  }
   try {
     const data = await api(`/api/games/${appid}/achievements`);
     if (state.selectedGame?.appid !== appid) return;

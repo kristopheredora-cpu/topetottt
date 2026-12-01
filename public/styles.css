@@ -632,3 +632,5 @@ html.is-owner .gd-token{display:none}
 .hs-foot{margin:8px 0 0;font-size:12px}
 @media(max-width:900px){.hs-top{grid-template-columns:1fr}.hs-bars{height:170px}}
 @media(max-width:560px){.hs-weeks{gap:4px}.hs-bar b{display:none}}
+
+.gd-error{margin:0;padding:10px 12px;border-radius:10px;border:1px solid #ff8fa355;background:#ff8fa31a;color:#ffc1cc;font-size:13px;line-height:1.45}
