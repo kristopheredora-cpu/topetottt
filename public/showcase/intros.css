@@ -194,4 +194,36 @@
 .theme-the-last-of-us-part-i .sc-tagline{animation:rdr-fade 1.2s ease-out 2.8s backwards}
 .theme-the-last-of-us-part-i .sc-actions{animation:rdr-fade 1s ease-out 3.2s backwards}
 
+/* ---------- The Last of Us Part II: black screen and rain, a guitar string rings out, lightning twice, the hero fades up, the title wipes in and a red scratch cuts under it ---------- */
+.showcase.theme-the-last-of-us-part-ii::before{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;background-color:#04070a;
+  background-image:linear-gradient(105deg,transparent 48%,rgba(185,201,207,.2) 50%,transparent 52%),linear-gradient(90deg,transparent,#ece8e0 15%,#ece8e0 85%,transparent);
+  background-size:24px 120px,100% 2px;background-repeat:repeat,no-repeat;background-position:0 0,0 58%;
+  animation:tlou2-open 4.4s linear .1s both}
+@keyframes tlou2-open{
+  0%{opacity:1;background-color:#04070a;background-position:0px 0px,0 calc(58% + 0px)}
+  4%{opacity:1;background-color:#04070a;background-position:-2.4px 48px,0 calc(58% + -8px)}
+  8%{opacity:1;background-color:#04070a;background-position:-4.8px 96px,0 calc(58% + 7px)}
+  12%{opacity:1;background-color:#04070a;background-position:-7.2px 144px,0 calc(58% + -5px)}
+  16%{opacity:1;background-color:#04070a;background-position:-9.6px 192px,0 calc(58% + 4px)}
+  20%{opacity:1;background-color:#04070a;background-position:-12px 240px,0 calc(58% + -3px)}
+  24%{opacity:1;background-color:#04070a;background-position:-14.4px 288px,0 calc(58% + 2px)}
+  28%{opacity:1;background-color:#04070a;background-position:-16.8px 336px,0 calc(58% + 0px)}
+  30%{opacity:1;background-color:#04070a;background-position:-18px 360px,0 58%}
+  32%{opacity:.5;background-color:#cfe0e8;background-position:-19px 384px,0 58%}
+  35%{opacity:1;background-color:#04070a;background-position:-21px 420px,0 58%}
+  37%{opacity:.35;background-color:#cfe0e8;background-position:-22px 444px,0 58%}
+  41%{opacity:.92;background-color:#04070a;background-position:-25px 492px,0 58%}
+  60%{opacity:.92;background-color:#04070a;background-position:-36px 720px,0 58%}
+  100%{opacity:0;visibility:hidden;background-color:#04070a;background-position:-60px 1200px,0 58%}
+}
+.theme-the-last-of-us-part-ii .sc-hero-art{animation:tlou2-grade 5s ease-out backwards,tlou2-push 9s ease-out both}
+@keyframes tlou2-grade{0%{filter:brightness(.15) saturate(.2)}100%{filter:saturate(.6) contrast(1.1) brightness(.78) hue-rotate(-8deg)}}
+@keyframes tlou2-push{from{transform:scale(1.1)}to{transform:scale(1)}}
+.theme-the-last-of-us-part-ii .sc-brand{animation:tlou2-wipe 1.5s cubic-bezier(.6,0,.2,1) 2.3s backwards}
+@keyframes tlou2-wipe{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.theme-the-last-of-us-part-ii .sc-title::after{animation:tlou2-scratch .7s cubic-bezier(.2,.8,.2,1) 3.5s backwards}
+@keyframes tlou2-scratch{from{transform:skewX(-28deg) scaleX(0)}}
+.theme-the-last-of-us-part-ii .sc-tagline{animation:rdr-fade 1.1s ease-out 3.3s backwards}
+.theme-the-last-of-us-part-ii .sc-actions{animation:rdr-fade 1s ease-out 3.7s backwards}
+
 }

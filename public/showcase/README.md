@@ -18,6 +18,7 @@ One custom page per game. Open this file to see what exists and what is still mi
 | Call of Duty: Modern Warfare | 2000950 | `games/call-of-duty-modern-warfare.js` | `themes/call-of-duty-modern-warfare.css` | `call-of-duty-modern-warfare/` | Live. Add photos. |
 | Grand Theft Auto V | 271590 | `games/grand-theft-auto-v.js` | `themes/grand-theft-auto-v.css` | `grand-theft-auto-v/` | Live. Add photos. |
 | The Last of Us Part I | 1888930 | `games/the-last-of-us-part-i.js` | `themes/the-last-of-us-part-i.css` | `the-last-of-us-part-i/` | Live. Add photos. |
+| The Last of Us Part II | 2531310 | `games/the-last-of-us-part-ii.js` | `themes/the-last-of-us-part-ii.css` | `the-last-of-us-part-ii/` | Live. Add photos. |
 | Wuthering Waves | 3513350 | - | - | `wuthering-waves/` | Photo only (no showcase). Set in `CARD_PHOTOS`. |
 
 Status values: Idea, In progress, Live, Live + photos, Photo only.

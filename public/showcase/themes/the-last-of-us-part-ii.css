@@ -1,0 +1,86 @@
+/* The Last of Us Part II showcase: rain-soaked Seattle and Ellie's sketchbook. Scoped to .theme-the-last-of-us-part-ii.
+   Palette: rain-black #080b0d, slate #141d22, cold teal-grey #2e434c, mist #b9c9cf, blood red #b3262e / #d6353d, bone #ece8e0.
+   Layout: sections are numbered like the days in Seattle (DAY 01, DAY 02...), the review is a notebook page pinned with a red tack,
+   notes are a graph-paper sketchbook page, photos hang slightly crooked with caption numbers. Cold rain falls over the hero. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Reenie+Beanie&family=Inter:wght@400;500;600&display=swap');
+
+.showcase.theme-the-last-of-us-part-ii{--rain:#080b0d;--slate:#141d22;--teal:#2e434c;--mist:#b9c9cf;--red:#b3262e;--blood:#d6353d;--bone:#ece8e0;background:#080b0d;font-family:"Inter",sans-serif}
+.theme-the-last-of-us-part-ii h2,.theme-the-last-of-us-part-ii .sc-ring-num,.theme-the-last-of-us-part-ii .sc-stat strong{font-family:"Barlow Condensed",sans-serif}
+
+/* Film grain over the whole page (below the intro overlay) */
+.showcase.theme-the-last-of-us-part-ii::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+
+/* Hero: cold light from above, a dark vignette, and rain */
+.theme-the-last-of-us-part-ii .sc-hero{overflow:hidden}
+.theme-the-last-of-us-part-ii .sc-hero-art{filter:saturate(.6) contrast(1.1) brightness(.78) hue-rotate(-8deg)}
+.theme-the-last-of-us-part-ii .sc-hero::before{background:radial-gradient(ellipse 60% 70% at 72% 0%,rgba(185,201,207,.18),transparent 65%),radial-gradient(circle at 50% 55%,transparent 36%,#080b0d 100%),linear-gradient(90deg,#080b0df5,#080b0d88 55%,transparent),linear-gradient(0deg,#080b0d 0,#080b0d00 58%)}
+.theme-the-last-of-us-part-ii .sc-hero::after{background-image:linear-gradient(105deg,transparent 48%,rgba(185,201,207,.2) 50%,transparent 52%),linear-gradient(105deg,transparent 47%,rgba(185,201,207,.12) 50%,transparent 53%);background-size:26px 96px,41px 150px;animation:tlou2-rain .8s linear infinite}
+@keyframes tlou2-rain{to{background-position:-9px 96px,-14px 150px}}
+.theme-the-last-of-us-part-ii .sc-hero-body::before{content:"SEATTLE · THREE DAYS · REMASTERED";display:block;margin-bottom:14px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.4em;color:var(--blood)}
+.theme-the-last-of-us-part-ii .sc-title{font:800 clamp(44px,8vw,98px) "Barlow Condensed",sans-serif;line-height:.95;letter-spacing:.05em;text-transform:uppercase;color:var(--bone);text-shadow:0 3px 0 #000,0 0 40px #00000099}
+.theme-the-last-of-us-part-ii .sc-title::after{content:"";display:block;width:min(360px,70%);height:6px;margin-top:14px;background:var(--red);transform:skewX(-28deg);transform-origin:left;box-shadow:0 0 18px #b3262e88}
+.theme-the-last-of-us-part-ii .sc-tagline{font:600 16px "Barlow Condensed",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--mist)}
+.theme-the-last-of-us-part-ii .sc-back{border-radius:0;border:1px solid #b9c9cf44;background:#080b0dcc;color:var(--mist);font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.theme-the-last-of-us-part-ii .sc-back:hover{border-color:var(--blood);color:var(--bone)}
+.theme-the-last-of-us-part-ii .sc-btn{border-radius:0;border:1px solid var(--red);background:var(--red);color:var(--bone);box-shadow:none;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.24em;text-transform:uppercase}
+.theme-the-last-of-us-part-ii .sc-btn:hover{background:var(--blood);border-color:var(--blood)}
+.theme-the-last-of-us-part-ii .sc-btn.ghost{background:transparent;color:var(--bone);border-color:#b9c9cf66}
+.theme-the-last-of-us-part-ii .sc-done-pill{border-radius:0;background:var(--red);color:var(--bone);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase;box-shadow:0 0 26px #b3262e77}
+
+/* Body: sections are numbered like days */
+.theme-the-last-of-us-part-ii .sc-body{counter-reset:day;background:linear-gradient(180deg,#080b0d,#0b1013 60%,#0e161a)}
+.theme-the-last-of-us-part-ii .sc-body h3{counter-increment:day;display:flex;align-items:center;gap:12px;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--bone)}
+.theme-the-last-of-us-part-ii .sc-body h3::before{content:"DAY " counter(day,decimal-leading-zero);padding:3px 8px 2px;background:var(--red);color:var(--bone);font-size:12px;letter-spacing:.2em}
+.theme-the-last-of-us-part-ii .sc-body h3::after{content:"";flex:1;height:1px;background:#b9c9cf33}
+.theme-the-last-of-us-part-ii .sc-desc{max-width:none;padding:6px 0 6px 22px;border-left:2px solid var(--red);color:#cdd8dc;font-size:16px;line-height:1.85}
+.theme-the-last-of-us-part-ii .sc-stats{gap:10px}
+.theme-the-last-of-us-part-ii .sc-stat{padding:16px;border:0;border-top:3px solid var(--red);border-radius:0;background:#111a1f}
+.theme-the-last-of-us-part-ii .sc-stat span{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#7f949c}
+.theme-the-last-of-us-part-ii .sc-stat strong{font-size:32px;font-weight:700;letter-spacing:.02em;color:var(--bone);font-variant-numeric:tabular-nums}
+
+/* The review: a notebook page pinned with a red tack */
+.theme-the-last-of-us-part-ii .sc-review{position:relative;margin:28px 0 32px;padding:26px 28px 18px;border:0;border-radius:2px;background:#e9e4d8 repeating-linear-gradient(0deg,transparent 0 33px,#5b7380 33px 34px);color:#14181b;font:400 32px/34px "Reenie Beanie",cursive;transform:rotate(.7deg);box-shadow:0 18px 36px #000b}
+.theme-the-last-of-us-part-ii .sc-review::before{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a6f,#b3262e 55%,#6d1217);box-shadow:0 4px 8px #0008}
+.theme-the-last-of-us-part-ii .sc-review small{display:block;margin-top:8px;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#7a2a2f}
+.theme-the-last-of-us-part-ii .sc-notes{margin:0 0 32px;padding:22px 24px;border:1px solid #b9c9cf33;background-color:#0f171b;background-image:linear-gradient(#ece8e00b 1px,transparent 1px),linear-gradient(90deg,#ece8e00b 1px,transparent 1px);background-size:24px 24px}
+.theme-the-last-of-us-part-ii .sc-notes h3{margin-bottom:12px}
+.theme-the-last-of-us-part-ii .sc-notes p{margin:0;font:400 28px/1.15 "Reenie Beanie",cursive;color:var(--bone);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Cover and details */
+.theme-the-last-of-us-part-ii .sc-aside::before{content:"SEATTLE FILE · REMASTERED";font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.34em;color:var(--blood);padding-bottom:10px;border-bottom:1px solid #b3262e66}
+.showcase.theme-the-last-of-us-part-ii .sc-cover{border:1px solid #ece8e033;border-radius:0;outline:1px solid var(--red);outline-offset:6px;box-shadow:0 20px 40px #000c;filter:saturate(.8) contrast(1.06)}
+.theme-the-last-of-us-part-ii .sc-details{gap:0}
+.theme-the-last-of-us-part-ii .sc-details>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #b9c9cf26}
+.theme-the-last-of-us-part-ii .sc-details dt{font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--mist)}
+.theme-the-last-of-us-part-ii .sc-details dd{margin:0;text-align:right;font-size:13px;color:var(--bone)}
+
+/* Achievements */
+.theme-the-last-of-us-part-ii .sc-ach{border-radius:0;border:1px solid #b9c9cf33;background:#0e161a}
+.showcase.done.theme-the-last-of-us-part-ii .sc-ach{border-color:var(--blood);box-shadow:0 0 44px #b3262e33}
+.showcase.theme-the-last-of-us-part-ii:not(.done) .sc-ring .val{stroke:var(--blood);filter:drop-shadow(0 0 6px #d6353d66)}
+.theme-the-last-of-us-part-ii .sc-ring .track{stroke:#ece8e014}
+.theme-the-last-of-us-part-ii .sc-ring-num{font-size:32px;font-weight:700;color:var(--bone)}
+.theme-the-last-of-us-part-ii .sc-complete{border-radius:0;border:1px solid var(--blood);background:#b3262e1f;color:#ff8a8f;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.theme-the-last-of-us-part-ii .sc-chip{border-radius:0;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.theme-the-last-of-us-part-ii .sc-chip.active{background:var(--red);border-color:var(--red);color:var(--bone)}
+.theme-the-last-of-us-part-ii .sc-ach-grid{grid-template-columns:1fr 1fr;gap:6px}
+.theme-the-last-of-us-part-ii .sc-ach-tile{border-radius:0;border:1px solid #ece8e012;background:transparent}
+.theme-the-last-of-us-part-ii .sc-ach-tile.unlocked{border-left:3px solid var(--blood);background:#b3262e12}
+.theme-the-last-of-us-part-ii .sc-ach-tile img{border-radius:0}
+.theme-the-last-of-us-part-ii .sc-ach-tile.locked img{filter:grayscale(1) brightness(.7);opacity:.5}
+.theme-the-last-of-us-part-ii .sc-ach-tile .mark{font-size:12px;color:var(--blood)}
+
+/* Photos: hung slightly crooked, straightening on hover */
+.theme-the-last-of-us-part-ii .sc-gallery-grid{counter-reset:photo}
+.theme-the-last-of-us-part-ii .sc-gallery figure{position:relative;counter-increment:photo;border-radius:0;border:1px solid #ece8e033;filter:saturate(.65) contrast(1.05) brightness(.92);transform:rotate(-.6deg);transition:filter .4s,transform .4s}
+.theme-the-last-of-us-part-ii .sc-gallery figure:nth-child(even){transform:rotate(.7deg)}
+.theme-the-last-of-us-part-ii .sc-gallery figure:hover{filter:none;transform:rotate(0)}
+.theme-the-last-of-us-part-ii .sc-gallery figure::after{content:"SEATTLE · " counter(photo,decimal-leading-zero);position:absolute;left:10px;bottom:8px;z-index:2;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.28em;color:var(--bone);text-shadow:0 1px 4px #000}
+
+@media(max-width:900px){.theme-the-last-of-us-part-ii .sc-ach-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.theme-the-last-of-us-part-ii .sc-hero::after{animation:none}.theme-the-last-of-us-part-ii .sc-gallery figure{transition:none}}
+
+/* Library card */
+.showcase-card.theme-the-last-of-us-part-ii{border-bottom-color:#b3262e}
+.showcase-card.theme-the-last-of-us-part-ii .card-badge{border-radius:0;background:#b3262e;color:#ece8e0;font-family:"Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.showcase-card.theme-the-last-of-us-part-ii.done{border-bottom-color:#d6353d}

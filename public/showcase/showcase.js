@@ -13,7 +13,7 @@ function loadThemeCss(href) {
 
 function registerShowcase(appid, cfg) {
   SHOWCASES[appid] = cfg;
-  loadThemeCss(cfg.css ? `${cfg.css}?v=20` : cfg.css); // ?v= makes browsers pick up redesigned themes
+  loadThemeCss(cfg.css ? `${cfg.css}?v=21` : cfg.css); // ?v= makes browsers pick up redesigned themes
   document.dispatchEvent(new CustomEvent("showcase:changed"));
 }
 
@@ -51,7 +51,7 @@ gameImage = function (game) {
 const scLink = document.createElement("link");
 scLink.rel = "stylesheet"; scLink.href = "/showcase/showcase.css";
 document.head.append(scLink);
-loadThemeCss("/showcase/intros.css?v=20"); // opening animations for each game page
+loadThemeCss("/showcase/intros.css?v=21"); // opening animations for each game page
 document.body.insertAdjacentHTML("beforeend", '<dialog id="showcase-dialog" class="showcase" aria-label="Game showcase"></dialog>');
 
 // Renders the Showcase section on the home page as expanding slices
