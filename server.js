@@ -16,6 +16,7 @@ const CONTENT_DIR = path.join(__dirname, "data"); // content that lives in the r
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : CONTENT_DIR; // files the server writes
 const TRACKER_FILE = path.join(DATA_DIR, "tracker.json");
 const HISTORY_FILE = path.join(DATA_DIR, "history.json");
+const FIRST_PLAYED_FILE = path.join(DATA_DIR, "first-played.json");
 const FAMILY_GAMES_FILE = path.join(CONTENT_DIR, "family-games.json");
 const PUBLIC_NOTES = /^(1|true|yes)$/i.test(process.env.PUBLIC_NOTES || "");
 
@@ -238,6 +239,22 @@ function recordSnapshot(games) {
     for (const game of games) snapshot[game.appid] = game.playtimeForever || 0;
     const existing = history.snapshots[today];
     if (existing && JSON.stringify(existing) === JSON.stringify(snapshot)) return;
+    const earlier = Object.keys(history.snapshots).filter((day) => day < today).sort();
+    const prior = existing || history.snapshots[earlier[earlier.length - 1]];
+    if (prior) {
+      const started = Object.keys(snapshot).filter((id) => id in prior && prior[id] === 0 && snapshot[id] > 0);
+      if (started.length) {
+        updateFirstPlayed((data) => {
+          let changed = false;
+          for (const id of started) {
+            if (data[id]?.source === "history") continue;
+            data[id] = { date: today, source: "history" };
+            changed = true;
+          }
+          return changed;
+        });
+      }
+    }
     history.snapshots[today] = snapshot;
     history.updatedAt = new Date().toISOString();
     await writeJson(HISTORY_FILE, history);
@@ -245,6 +262,62 @@ function recordSnapshot(games) {
 }
 
 const daysBetween = (a, b) => Math.max(1, Math.round((Date.UTC(...b.split("-").map((v, i) => (i === 1 ? v - 1 : +v))) - Date.UTC(...a.split("-").map((v, i) => (i === 1 ? v - 1 : +v)))) / 86400000));
+
+// ---------- First played ----------
+// Steam does not report when a game was first played, so the date comes from, in this order:
+//   1. a date I set myself in the tracker ("manual")
+//   2. the server noticing the playtime go from 0 to more than 0 between two snapshots ("history", exact)
+//   3. the date of my earliest unlocked achievement ("achievement", an estimate: the first achievement comes some time after the first launch)
+// Games with none of these have no first played date.
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const readFirstPlayed = () => readJson(FIRST_PLAYED_FILE, {});
+let firstPlayedQueue = Promise.resolve();
+function updateFirstPlayed(mutate) {
+  firstPlayedQueue = firstPlayedQueue.then(async () => {
+    const data = await readFirstPlayed();
+    if (mutate(data)) await writeJson(FIRST_PLAYED_FILE, data);
+  }).catch((error) => console.warn("[first played] could not save:", error.message));
+  return firstPlayedQueue;
+}
+
+async function scanFirstPlayed(games) {
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  for (const game of games) {
+    if (!game.playtimeForever) continue;
+    const known = (await readFirstPlayed())[game.appid];
+    if (known && (known.date || (known.checkedAt && Date.parse(known.checkedAt) > weekAgo))) continue;
+    let found = null;
+    try {
+      const result = await steamGet("/ISteamUserStats/GetPlayerAchievements/v1/", { steamid: STEAM_ID, appid: game.appid });
+      const times = (result?.playerstats?.achievements || [])
+        .filter((a) => Number(a.achieved) === 1 && Number(a.unlocktime) > 0)
+        .map((a) => Number(a.unlocktime));
+      if (times.length) found = dateKey(new Date(Math.min(...times) * 1000));
+    } catch (error) { /* this game has no achievements, or they are private */ }
+    await updateFirstPlayed((data) => {
+      if (data[game.appid]?.source === "history") return false; // an exact date wins
+      data[game.appid] = found ? { date: found, source: "achievement" } : { date: null, source: "none", checkedAt: new Date().toISOString() };
+      return true;
+    });
+    await sleep(350); // go gently on the Steam API
+  }
+}
+let scanningFirstPlayed = false;
+let lastFirstPlayedScan = 0;
+function maybeScanFirstPlayed(games) {
+  if (scanningFirstPlayed || Date.now() - lastFirstPlayedScan < 6 * 60 * 60 * 1000) return;
+  scanningFirstPlayed = true;
+  lastFirstPlayedScan = Date.now();
+  scanFirstPlayed(games)
+    .catch((error) => console.warn("[first played] scan failed:", error.message))
+    .finally(() => { scanningFirstPlayed = false; });
+}
+const validDay = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(time.getTime()) && time.toISOString().startsWith(value)
+    && value >= "1990-01-01" && value <= dateKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
+};
 
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, steamConfigured: Boolean(STEAM_API_KEY && STEAM_ID) });
@@ -332,12 +405,19 @@ async function loadGames() {
       a.name.localeCompare(b.name)
   );
   recordSnapshot(games);
+  maybeScanFirstPlayed(games);
   return games;
 }
 
 app.get("/api/games", async (req, res, next) => {
   try {
-    const games = await cached("games", loadGames);
+    const [loaded, tracker, auto] = await Promise.all([cached("games", loadGames), readTracker(), readFirstPlayed()]);
+    const games = loaded.map((game) => {
+      const manual = tracker[String(game.appid)]?.firstPlayed;
+      const guess = auto[game.appid];
+      const date = manual || guess?.date || null;
+      return { ...game, firstPlayed: date, firstPlayedSource: manual ? "manual" : date ? guess.source : null };
+    });
     res.json({ count: games.length, games });
   } catch (error) {
     next(error);
@@ -488,6 +568,10 @@ app.put("/api/tracker/:appid", requireAdmin, async (req, res, next) => {
     if (typeof review !== "string" || review.length > 3000 || typeof notes !== "string" || notes.length > 3000) {
       return res.status(400).json({ error: "Review and notes must be strings up to 3000 characters." });
     }
+    const firstPlayed = req.body?.firstPlayed;
+    if (firstPlayed !== undefined && firstPlayed !== "" && (typeof firstPlayed !== "string" || !validDay(firstPlayed))) {
+      return res.status(400).json({ error: "First played must be a real date (YYYY-MM-DD) that is not in the future." });
+    }
 
     const tracker = await readTracker();
     tracker[String(appid)] = {
@@ -495,6 +579,7 @@ app.put("/api/tracker/:appid", requireAdmin, async (req, res, next) => {
       rating: rating ?? null,
       review,
       notes,
+      firstPlayed: firstPlayed === undefined ? (tracker[String(appid)]?.firstPlayed || "") : firstPlayed,
       updatedAt: new Date().toISOString()
     };
     await writeTracker(tracker);

@@ -68,7 +68,7 @@ async function saveFromDialog(form) {
     rating = Number(ratingText);
     if (!Number.isFinite(rating) || rating < 0 || rating > 10) return fail("Rating must be a number from 0 to 10.");
   }
-  const payload = { status: data.get("status"), rating, review: String(data.get("review") || ""), notes: String(data.get("notes") || "") };
+  const payload = { status: data.get("status"), rating, review: String(data.get("review") || ""), notes: String(data.get("notes") || ""), firstPlayed: String(data.get("firstPlayed") || "") };
 
   dialogSaving = true;
   const label = button ? button.textContent : "";
@@ -96,6 +96,7 @@ async function saveFromDialog(form) {
     try { sessionStorage.setItem("portfolioAdminToken", token); } catch (error) { /* ignore */ }
     document.documentElement.classList.add("is-owner");
     state.tracker[String(game.appid)] = result.entry;
+    try { state.games = (await api("/api/games")).games; } catch (error) { /* the old dates stay until the next refresh */ }
     [renderStats, renderLibrary, renderTracker].forEach((render) => { try { render(); } catch (error) { console.error(error); } });
     toast("Tracker entry saved.");
     $("#game-dialog").close();
@@ -138,6 +139,7 @@ openGame = async function (appid) {
             <h2>${escapeHtml(game.name)}</h2>
             <div class="gd-chips">
               <span>${hours(game.playtimeForever)} total</span>
+              ${game.firstPlayed ? `<span title="${game.firstPlayedSource === "manual" ? "Date I set" : game.firstPlayedSource === "achievement" ? "Estimated from my first achievement" : "Seen by the server"}">First played ${game.firstPlayedSource === "achievement" ? "~" : ""}${escapeHtml(new Date(...game.firstPlayed.split("-").map((v, i) => (i === 1 ? v - 1 : +v))).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }))}</span>` : ""}
               ${game.playtimeTwoWeeks > 0 ? `<span>${hours(game.playtimeTwoWeeks)} in 2 weeks</span>` : ""}
               <span class="pill ${status}">${escapeHtml(statusLabels[status] || "Not tracked")}</span>
               <a href="https://store.steampowered.com/app/${appid}/" target="_blank" rel="noreferrer">Steam store ↗</a>
@@ -155,7 +157,9 @@ openGame = async function (appid) {
           </div>
           <div class="form-row">
             <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.5" value="${entry.rating ?? ""}" placeholder="Not rated"></label>
+            <label>First played<input name="firstPlayed" type="date" min="1990-01-01" value="${escapeHtml(game.firstPlayedSource === "manual" ? game.firstPlayed : "")}"></label>
           </div>
+          <p class="muted gd-hint">${game.firstPlayed && game.firstPlayedSource !== "manual" ? `Automatic: ${game.firstPlayedSource === "achievement" ? "estimated from my first achievement" : "seen by the server"}. Leave the date empty to keep it.` : "Steam doesn't say when a game was first played. Set it here, or leave it empty for an automatic date."}</p>
           <label>Review<textarea name="review" maxlength="3000" placeholder="What did you think of this game?">${escapeHtml(entry.review || "")}</textarea></label>
           <label>Personal notes<textarea name="notes" maxlength="3000" placeholder="Progress, endings, DLC, things to remember…">${escapeHtml(entry.notes || "")}</textarea></label>
           <button class="button button-primary" type="submit">Save tracker entry</button>

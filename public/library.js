@@ -35,6 +35,50 @@ getFilteredGames = function () {
   return games.filter((g) => g.source === sourceFilter);
 };
 
+// "First played" sorts. Games without a known date go to the end, most played first.
+const libSortMode = () => (document.getElementById("sort-select") || {}).value || "playtime";
+const libByFirstPlayed = getFilteredGames;
+getFilteredGames = function () {
+  const games = libByFirstPlayed();
+  const mode = libSortMode();
+  if (mode !== "firstNew" && mode !== "firstOld") return games;
+  const dir = mode === "firstNew" ? -1 : 1;
+  return games.sort((a, b) => {
+    if (a.firstPlayed && b.firstPlayed) return dir * a.firstPlayed.localeCompare(b.firstPlayed) || b.playtimeForever - a.playtimeForever;
+    if (a.firstPlayed) return -1;
+    if (b.firstPlayed) return 1;
+    return b.playtimeForever - a.playtimeForever;
+  });
+};
+
+// Steam style playtime label: minutes under 2 hours, otherwise hours with one decimal ("104 hours", "6.1 hours").
+function libHours(minutes) {
+  if (!minutes) return "";
+  if (minutes < 120) return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  const h = Math.round(minutes / 6) / 10;
+  return `${h} ${h === 1 ? "hour" : "hours"}`;
+}
+const LIB_FIRST_SOURCE = {
+  manual: "First played (date I set)",
+  history: "First played (seen by the server)",
+  achievement: "First played (estimated from my first achievement)"
+};
+function libDate(day) {
+  const [y, m, d] = String(day).split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+// The label shows what the grid is sorted by, like Steam: hours normally, the first played date for the first played sorts.
+function libStat(game) {
+  const mode = libSortMode();
+  if (mode === "firstNew" || mode === "firstOld") {
+    if (!game.firstPlayed) return "";
+    const estimate = game.firstPlayedSource === "achievement";
+    return `<span class="pc-stat" title="${escapeHtml(LIB_FIRST_SOURCE[game.firstPlayedSource] || "First played")}">${estimate ? "~" : ""}${escapeHtml(libDate(game.firstPlayed))}</span>`;
+  }
+  const label = libHours(game.playtimeForever);
+  return label ? `<span class="pc-stat">${label}</span>` : "";
+}
+
 /* ---------- Poster grid ---------- */
 const LIB_FALLBACK = "const f=(this.dataset.fb||'').split('|').filter(Boolean);if(f.length){this.src=f.shift();this.dataset.fb=f.join('|')}else{this.style.visibility='hidden'}";
 
@@ -49,10 +93,12 @@ function posterHtml(game) {
     <span class="pc-fallback">${escapeHtml(game.name)}</span>
     <img loading="lazy" src="${escapeHtml(first)}" data-fb="${escapeHtml(rest.join("|"))}" alt="" onerror="${LIB_FALLBACK}">
     ${cfg ? `<span class="pc-badge">${done ? "★ 100%" : "Showcase"}</span>` : ""}
+    ${libStat(game)}
     <i class="pc-dot s-${status}" title="${escapeHtml(statusLabels[status] || "Not tracked")}"></i>
     <span class="pc-over">
       <strong>${escapeHtml(game.name)}</strong>
       <span>${hours(game.playtimeForever)} total${game.playtimeTwoWeeks > 0 ? ` · ${hours(game.playtimeTwoWeeks)} recent` : ""}</span>
+      ${game.firstPlayed ? `<span>First played ${game.firstPlayedSource === "achievement" ? "~" : ""}${escapeHtml(libDate(game.firstPlayed))}</span>` : ""}
       <span class="pc-status"><i class="dot s-${status}"></i>${escapeHtml(statusLabels[status] || "Not tracked")}</span>
     </span></button>`;
 }
