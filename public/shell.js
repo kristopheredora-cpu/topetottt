@@ -155,7 +155,7 @@
 
   // ---- Owner mode. Everyone can browse; only the owner (who knows ADMIN_TOKEN) can change anything.
   // The class below only shows or hides the edit buttons. The server is what actually refuses changes without the token.
-  $id("owner-login").addEventListener("click", async () => {
+  async function ownerLogin() {
     const token = (prompt("Owner token:") || "").trim();
     if (!token) return;
     try {
@@ -164,8 +164,20 @@
       sessionStorage.setItem("portfolioAdminToken", token);
       location.reload();
     } catch (error) { toast(error.message); }
-  });
+  }
+  window.ownerLogin = ownerLogin; // the tracker form uses this too
+  $id("owner-login").addEventListener("click", ownerLogin);
   $id("owner-logout").addEventListener("click", () => { sessionStorage.removeItem("portfolioAdminToken"); location.reload(); });
+
+  // If a saved owner token is no longer valid (for example ADMIN_TOKEN changed), drop owner mode instead of showing edit buttons that cannot save.
+  if (document.documentElement.classList.contains("is-owner")) {
+    fetch("/api/auth", { headers: { "x-admin-token": sessionStorage.getItem("portfolioAdminToken") || "" } }).then((response) => {
+      if (response.status !== 401) return;
+      sessionStorage.removeItem("portfolioAdminToken");
+      document.documentElement.classList.remove("is-owner");
+      setTimeout(() => { if (typeof toast === "function") toast("Your owner login expired. Use Owner login to edit again."); }, 1500);
+    }).catch(() => { /* offline or blocked: leave things as they are */ });
+  }
 
   // ---- Global search
   const gs = $id("gsearch"), gsInput = $id("gs-input"), gsResults = $id("gs-results");

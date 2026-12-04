@@ -41,6 +41,14 @@ function dialogAchievements(data, panel) {
   draw();
 }
 
+// Replaces the edit form with a message and an Owner login button.
+function showLoginNeeded(form, message) {
+  form.innerHTML = `<h3>Your tracker entry</h3><p class="gd-error" role="alert">${escapeHtml(message)}</p>
+    <p class="muted">Only the owner can edit.</p><button class="button button-primary" type="button" data-owner-login>Owner login</button>`;
+  form.querySelector("[data-owner-login]").addEventListener("click", () => (window.ownerLogin ? window.ownerLogin() : toast("Open the profile menu and choose Owner login.")));
+  toast(message);
+}
+
 let dialogSaving = false;
 async function saveFromDialog(form) {
   if (dialogSaving) return; // a save is already in flight
@@ -52,9 +60,8 @@ async function saveFromDialog(form) {
   if (errorBox) errorBox.hidden = true;
 
   const data = new FormData(form);
-  const typed = String(data.get("adminToken") || "").trim();
-  const token = typed || state.adminToken;
-  if (!token) return fail("Log in as the owner first (profile menu, then Owner login), or type your admin token.");
+  const token = state.adminToken; // always the owner login's token, never a value typed or auto-filled into the form
+  if (!token) return showLoginNeeded(form, "You're not logged in as the owner.");
   const ratingText = String(data.get("rating") || "").trim();
   let rating = null;
   if (ratingText !== "") {
@@ -75,11 +82,11 @@ async function saveFromDialog(form) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      if (response.status === 401 && !typed && state.adminToken) { // the saved owner session is no longer valid
+      if (response.status === 401) { // the saved owner login is no longer valid, so drop it and ask for a new one
         state.adminToken = "";
         try { sessionStorage.removeItem("portfolioAdminToken"); } catch (error) { /* ignore */ }
         document.documentElement.classList.remove("is-owner");
-        throw new Error("Your owner session isn't valid any more. Log in again from the profile menu.");
+        return showLoginNeeded(form, "Your owner login isn't valid any more (the token was rejected). Log in again to keep editing.");
       }
       const wait = Number(response.headers.get("Retry-After"));
       const hint = response.status === 429 && wait && !/try again/i.test(result.error || "") ? ` Try again in about ${Math.max(1, Math.ceil(wait / 60))} min.` : "";
@@ -148,13 +155,12 @@ openGame = async function (appid) {
           </div>
           <div class="form-row">
             <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.5" value="${entry.rating ?? ""}" placeholder="Not rated"></label>
-            <label class="gd-token">Admin token<input name="adminToken" type="password" autocomplete="current-password" placeholder="Only if not logged in as owner" value=""></label>
           </div>
           <label>Review<textarea name="review" maxlength="3000" placeholder="What did you think of this game?">${escapeHtml(entry.review || "")}</textarea></label>
           <label>Personal notes<textarea name="notes" maxlength="3000" placeholder="Progress, endings, DLC, things to remember…">${escapeHtml(entry.notes || "")}</textarea></label>
           <button class="button button-primary" type="submit">Save tracker entry</button>
           <p class="gd-error" role="alert" hidden></p>
-          <p class="muted">The admin token is only sent with the save request. It is held in this tab's session after a successful save.</p>
+          <p class="muted">Saving uses your owner login. Use Log out of owner mode in the profile menu when you are done.</p>
         </form>` : visitorPanel}
       </div>
     </div>`;
