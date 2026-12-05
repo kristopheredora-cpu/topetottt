@@ -27,6 +27,7 @@ The first visit in a browser tab plays the site intro (the name spells out and f
 | Grand Theft Auto V | 271590 | `games/grand-theft-auto-v.js` | `themes/grand-theft-auto-v.css` | `grand-theft-auto-v/` | Los Santos pop art; comic panels and title | Live. Add photos. |
 | The Last of Us Part I | 1888930 | `games/the-last-of-us-part-i.js` | `themes/the-last-of-us-part-i.css` | `the-last-of-us-part-i/` | Overgrown field journal; flashlight sweep and drifting spores | Live. Add photos. |
 | The Last of Us Part II | 2531310 | `games/the-last-of-us-part-ii.js` | `themes/the-last-of-us-part-ii.css` | `the-last-of-us-part-ii/` | Rain-soaked Seattle; guitar string, lightning, red scratch | Live. Add photos. |
+| Grand Theft Auto IV | 12210 | `games/grand-theft-auto-iv.js` | `themes/grand-theft-auto-iv.css` | `grand-theft-auto-iv/` | Overcast Liberty City; borough sections, LCPD dossier, flip-phone notes; fog, sodium lamp and title slide | Live. Add photos. |
 | Wuthering Waves | 3513350 | - | - | `wuthering-waves/` | None | Photo only (no showcase). Set in `CARD_PHOTOS`. |
 
 Status values: Idea, In progress, Live, Live + photos, Photo only.

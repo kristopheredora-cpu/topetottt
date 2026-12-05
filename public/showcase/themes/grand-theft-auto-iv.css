@@ -1,0 +1,121 @@
+/* Grand Theft Auto IV showcase: overcast 2008 Liberty City. Scoped to .theme-grand-theft-auto-iv.
+   Palette: concrete charcoal #101113, asphalt cards #181a1d with amber hairlines, sodium-lamp amber #d4a259 / #b88642, steel #6e7b8b, off-white #eceae4 / #9aa0a6,
+   HUD olive #5e8c61 and steel blue #52829e (the health and armor rings, on the stat cards).
+   Layout: borough-style section markers (01 · BROKER ...), an LCPD dossier for the review, Niko's flip phone for the notes, screenshots as surveillance stills. */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=VT323&family=Inter:wght@400;500;600&display=swap');
+
+.showcase.theme-grand-theft-auto-iv{--bg:#101113;--card:#181a1d;--line:rgba(212,162,89,.22);--amber:#d4a259;--amber2:#b88642;--steel:#6e7b8b;--ink:#eceae4;--dim:#9aa0a6;--olive:#5e8c61;--blue:#52829e;background:#101113;color:#eceae4;font-family:"Inter",sans-serif}
+.theme-grand-theft-auto-iv h2,.theme-grand-theft-auto-iv .sc-ring-num,.theme-grand-theft-auto-iv .sc-stat strong{font-family:"Barlow Condensed",sans-serif}
+
+/* Light film grain over the whole page (below the intro overlay) */
+.showcase.theme-grand-theft-auto-iv::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+
+/* Hero: a desaturated, overcast city, a sodium streetlamp glow, drifting harbour fog */
+.theme-grand-theft-auto-iv .sc-hero{overflow:hidden}
+.theme-grand-theft-auto-iv .sc-hero-art{filter:saturate(.55) contrast(1.06) brightness(.78) sepia(.12)}
+.theme-grand-theft-auto-iv .sc-hero::before{background:radial-gradient(ellipse 45% 60% at 82% 18%,rgba(212,162,89,.3),transparent 70%),radial-gradient(circle at 50% 55%,transparent 40%,#101113 100%),linear-gradient(90deg,#101113f2,#101113aa 50%,transparent),linear-gradient(0deg,#101113 0,#10111300 55%)}
+.theme-grand-theft-auto-iv .sc-hero::after{background-image:radial-gradient(ellipse 60% 40% at 20% 70%,rgba(158,168,178,.17),transparent 70%),radial-gradient(ellipse 50% 35% at 75% 85%,rgba(158,168,178,.13),transparent 70%);background-size:160% 100%,140% 100%;animation:gta4-fog 50s ease-in-out infinite alternate}
+@keyframes gta4-fog{from{background-position:0 0,100% 0}to{background-position:100% 0,0 0}}
+.theme-grand-theft-auto-iv .sc-hero-body::before{content:"LIBERTY CITY · NIKO BELLIC";display:block;margin-bottom:14px;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.3em;color:var(--amber)}
+.theme-grand-theft-auto-iv .sc-title{font:400 clamp(46px,8.4vw,104px) "Anton",sans-serif;line-height:.98;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-shadow:0 3px 0 #000,0 0 36px #00000099}
+.theme-grand-theft-auto-iv .sc-title::after{content:"";display:block;width:min(420px,72%);height:7px;margin-top:14px;background:linear-gradient(90deg,#d4a259 0 36%,#eceae4 36%);transform-origin:left}
+.theme-grand-theft-auto-iv .sc-tagline{font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--amber)}
+.theme-grand-theft-auto-iv .sc-back{border-radius:2px;border:1px solid #6e7b8b66;background:#101113cc;color:var(--dim);font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.theme-grand-theft-auto-iv .sc-back:hover{border-color:var(--amber);color:var(--ink)}
+.theme-grand-theft-auto-iv .sc-btn{border-radius:2px;border:1px solid var(--amber);background:var(--amber);color:#101113;box-shadow:none;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.theme-grand-theft-auto-iv .sc-btn:hover{background:#e3b571}
+.theme-grand-theft-auto-iv .sc-btn.ghost{background:transparent;color:var(--ink);border-color:#6e7b8b99}
+.theme-grand-theft-auto-iv .sc-done-pill{border-radius:2px;background:var(--olive);color:#0d130e;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:0 0 24px #5e8c6155}
+
+/* Section markers: Liberty City boroughs and files */
+.theme-grand-theft-auto-iv .sc-body{background:linear-gradient(180deg,#101113,#0e0f11)}
+.theme-grand-theft-auto-iv .sc-body h3{display:flex;align-items:center;gap:14px;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.theme-grand-theft-auto-iv .sc-body h3::before{padding-left:10px;border-left:3px solid var(--amber);color:var(--amber);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.24em}
+.theme-grand-theft-auto-iv .sc-body h3::after{content:"";flex:1;height:1px;background:rgba(212,162,89,.25)}
+.theme-grand-theft-auto-iv .sc-body>div>h3::before{content:"01 · BROKER"}
+.theme-grand-theft-auto-iv .sc-notes h3::before{content:"04 · SAFEHOUSE"}
+.theme-grand-theft-auto-iv .sc-ach-head h3::before{content:"05 · DUKES"}
+.theme-grand-theft-auto-iv .sc-gallery h3::before{content:"06 · SURVEILLANCE"}
+.theme-grand-theft-auto-iv .sc-desc{max-width:none;padding:22px 24px;background:var(--card);border:1px solid var(--line);border-radius:2px;color:#d6d4cd;font-size:15.5px;line-height:1.8}
+
+/* Stats: the health (olive) and armor (blue) rings */
+.theme-grand-theft-auto-iv .sc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.theme-grand-theft-auto-iv .sc-stats::before{content:"02 · ALGONQUIN — SERVICE RECORD";grid-column:1/-1;padding-left:10px;border-left:3px solid var(--amber);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.24em;color:var(--amber)}
+.theme-grand-theft-auto-iv .sc-stat{--ring:#5e8c61;--fill:78%;position:relative;padding:16px 16px 14px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ring);border-radius:2px}
+.theme-grand-theft-auto-iv .sc-stat:nth-of-type(2){--fill:42%}
+.theme-grand-theft-auto-iv .sc-stat:nth-of-type(3){--ring:#52829e;--fill:100%}
+.theme-grand-theft-auto-iv .sc-stat:nth-of-type(4){--ring:#52829e;--fill:88%}
+.theme-grand-theft-auto-iv .sc-stat::after{content:"";position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--ring) var(--fill),#ffffff14 0);-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px)}
+.theme-grand-theft-auto-iv .sc-stat span{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--dim)}
+.theme-grand-theft-auto-iv .sc-stat strong{font-size:30px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* The review: an LCPD criminal record */
+.theme-grand-theft-auto-iv .sc-review{position:relative;margin:30px 0;padding:70px 24px 18px;background:var(--card);border:1px solid var(--line);border-radius:2px;color:#d9d6ce;font:400 15px/1.75 "IBM Plex Mono",monospace}
+.theme-grand-theft-auto-iv .sc-review::before{content:"03 · LCPD DOSSIER\A LCPD DATABASE // FILE #12210";white-space:pre;position:absolute;left:0;right:0;top:0;padding:11px 24px;background:#0c0d0f;border-bottom:1px solid var(--line);color:var(--amber);font:500 12px/1.7 "IBM Plex Mono",monospace;letter-spacing:.14em}
+.theme-grand-theft-auto-iv .sc-review::after{content:"FILE REVIEWED";position:absolute;right:20px;bottom:14px;transform:rotate(-7deg);padding:3px 10px;border:2px solid rgba(212,162,89,.5);border-radius:3px;color:rgba(212,162,89,.55);font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.2em}
+.theme-grand-theft-auto-iv .sc-review small{display:block;margin-top:16px;padding-top:10px;border-top:1px dashed rgba(212,162,89,.28);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+/* The notes: Niko's flip phone */
+.theme-grand-theft-auto-iv .sc-notes{max-width:540px;margin:0 0 32px;padding:14px;background:#232a31;border:2px solid #323b44;border-radius:22px;box-shadow:0 18px 40px #000a,inset 0 0 0 1px #ffffff0d}
+.theme-grand-theft-auto-iv .sc-notes::before{content:"▂▄▆█  LIBERTY CELL      ✉ 1 NEW";display:block;padding:7px 14px;background:#0e141a;border-radius:8px 8px 0 0;border-bottom:1px solid #1d2832;color:#8fb3cf;font:400 18px "VT323",monospace;letter-spacing:.1em}
+.theme-grand-theft-auto-iv .sc-notes h3{margin:0;padding:12px 14px 0;background:#0e141a;font-size:12px;color:#7d97ab}
+.theme-grand-theft-auto-iv .sc-notes h3::before{border-left-color:#8fb3cf;color:#8fb3cf}
+.theme-grand-theft-auto-iv .sc-notes h3::after{background:#1d2832}
+.theme-grand-theft-auto-iv .sc-notes p{margin:0;padding:12px 14px 18px;background:#0e141a;border-radius:0 0 8px 8px;color:#cfe3f0;font:400 23px/1.2 "VT323",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Cover and details */
+.theme-grand-theft-auto-iv .sc-aside::before{content:"LCPD · CASE REF 12210";padding-bottom:10px;border-bottom:1px solid var(--line);font:500 12px "IBM Plex Mono",monospace;letter-spacing:.24em;color:var(--amber)}
+.showcase.theme-grand-theft-auto-iv .sc-cover{border:1px solid var(--line);border-radius:2px;box-shadow:0 20px 40px #000c;filter:saturate(.85) contrast(1.04)}
+.theme-grand-theft-auto-iv .sc-details{gap:0}
+.theme-grand-theft-auto-iv .sc-details>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(212,162,89,.15)}
+.theme-grand-theft-auto-iv .sc-details dt{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.theme-grand-theft-auto-iv .sc-details dd{margin:0;text-align:right;font-size:13px;color:var(--ink)}
+
+/* Achievements: the featured six first, then the whole list */
+.theme-grand-theft-auto-iv .sc-ach{background:var(--card);border:1px solid var(--line);border-radius:2px}
+.showcase.done.theme-grand-theft-auto-iv .sc-ach{border-color:var(--olive);box-shadow:0 0 40px #5e8c611f}
+.showcase.theme-grand-theft-auto-iv:not(.done) .sc-ring .val{stroke:var(--amber);filter:drop-shadow(0 0 5px #d4a25966)}
+.theme-grand-theft-auto-iv .sc-ring .track{stroke:#ffffff14}
+.theme-grand-theft-auto-iv .sc-ring-num{font-size:32px;font-weight:700;color:var(--ink)}
+.theme-grand-theft-auto-iv .sc-complete{border-radius:2px;border:1px solid var(--olive);background:#5e8c6118;color:#9ccaa0;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.28em;text-transform:uppercase}
+.theme-grand-theft-auto-iv .sc-featured{margin:20px 0 6px;padding:16px;border:1px solid var(--line);background:#101113}
+.theme-grand-theft-auto-iv .sc-featured h4{margin:0 0 14px;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--amber)}
+.theme-grand-theft-auto-iv .sc-featured-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.theme-grand-theft-auto-iv .sc-fa{position:relative;display:flex;flex-direction:column;gap:7px;padding:14px 12px;border:1px solid #ffffff14;background:var(--card)}
+.theme-grand-theft-auto-iv .sc-fa img{width:46px;height:46px;object-fit:cover;filter:grayscale(1) brightness(.65)}
+.theme-grand-theft-auto-iv .sc-fa strong{font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.theme-grand-theft-auto-iv .sc-fa small{font-size:11px;line-height:1.4;color:var(--dim)}
+.theme-grand-theft-auto-iv .sc-fa .mark{position:absolute;top:8px;right:10px;color:var(--amber)}
+.theme-grand-theft-auto-iv .sc-fa.unlocked{border-color:rgba(212,162,89,.55)}
+.theme-grand-theft-auto-iv .sc-fa.unlocked img{filter:none}
+.theme-grand-theft-auto-iv .sc-chip{border-radius:2px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.theme-grand-theft-auto-iv .sc-chip.active{background:var(--amber);border-color:var(--amber);color:#101113}
+.theme-grand-theft-auto-iv .sc-ach-grid{grid-template-columns:1fr 1fr;gap:6px}
+.theme-grand-theft-auto-iv .sc-ach-tile{border-radius:2px;border:1px solid #ffffff12;background:transparent}
+.theme-grand-theft-auto-iv .sc-ach-tile.unlocked{border-left:3px solid var(--amber);background:#d4a2590d}
+.theme-grand-theft-auto-iv .sc-ach-tile img{border-radius:2px}
+.theme-grand-theft-auto-iv .sc-ach-tile.locked img{filter:grayscale(1) brightness(.7);opacity:.5}
+.theme-grand-theft-auto-iv .sc-ach-tile .mark{font-size:12px;color:var(--amber)}
+
+/* Screenshots: surveillance stills with borough tags */
+.theme-grand-theft-auto-iv .sc-gallery figure{position:relative;border-radius:0;border:1px solid rgba(212,162,89,.3);background:#0c0d0f}
+.theme-grand-theft-auto-iv .sc-gallery figure img{filter:grayscale(.75) contrast(.92) brightness(.9) blur(.7px);transition:filter .45s}
+.theme-grand-theft-auto-iv .sc-gallery figure:hover img,.theme-grand-theft-auto-iv .sc-gallery figure.zoom img{filter:none}
+.theme-grand-theft-auto-iv .sc-gallery figure::before{content:"● REC";position:absolute;inset:0;z-index:1;padding:9px 12px;pointer-events:none;box-shadow:inset 0 0 0 6px rgba(12,13,15,.85),inset 0 0 0 7px rgba(212,162,89,.35);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .45 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");opacity:.95;color:var(--amber);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.2em}
+.theme-grand-theft-auto-iv .sc-gallery figure::after{position:absolute;left:12px;bottom:11px;z-index:2;padding:2px 8px;background:#101113d9;border-left:2px solid var(--amber);color:var(--ink);font:600 11px "Barlow Condensed",sans-serif;letter-spacing:.26em;text-shadow:none;transition:background .3s}
+.theme-grand-theft-auto-iv .sc-gallery figure:hover::after{background:var(--amber);color:#101113}
+.theme-grand-theft-auto-iv .sc-gallery-grid figure:nth-child(1)::after{content:"BROKER · 01"}
+.theme-grand-theft-auto-iv .sc-gallery-grid figure:nth-child(2)::after{content:"DUKES · 02"}
+.theme-grand-theft-auto-iv .sc-gallery-grid figure:nth-child(3)::after{content:"BOHAN · 03"}
+.theme-grand-theft-auto-iv .sc-gallery-grid figure:nth-child(4)::after{content:"ALGONQUIN · 04"}
+.theme-grand-theft-auto-iv .sc-gallery-grid figure:nth-child(5)::after{content:"ALDERNEY · 05"}
+.theme-grand-theft-auto-iv .sc-gallery-grid figure:nth-child(6)::after{content:"HAPPINESS ISLAND · 06"}
+
+@media(max-width:900px){.theme-grand-theft-auto-iv .sc-ach-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.theme-grand-theft-auto-iv .sc-stats{grid-template-columns:1fr 1fr}.theme-grand-theft-auto-iv .sc-review::after{display:none}}
+@media(prefers-reduced-motion:reduce){.theme-grand-theft-auto-iv .sc-hero::after{animation:none}.theme-grand-theft-auto-iv .sc-gallery figure img{transition:none}}
+
+/* Library card */
+.showcase-card.theme-grand-theft-auto-iv{border-bottom-color:#d4a259}
+.showcase-card.theme-grand-theft-auto-iv .card-badge{border-radius:2px;background:#d4a259;color:#101113;font-family:"Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.showcase-card.theme-grand-theft-auto-iv.done{border-bottom-color:#5e8c61}
