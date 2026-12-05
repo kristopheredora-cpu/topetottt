@@ -59,7 +59,8 @@ function renderShowcase() {
   const grid = $("#showcase-grid");
   if (!grid) return;
 
-  const entries = showcaseEntries();
+  // Alphabetical by title, with numbers in natural order (Resident Evil 2, 3, 4; Part I before Part II).
+  const entries = showcaseEntries().sort(([, a], [, b]) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
   const countEl = $("#showcase-count");
   if (countEl) countEl.textContent = entries.length ? `${entries.length} featured` : "";
 
