@@ -55,6 +55,83 @@ loadThemeCss("/showcase/intros.css?v=22"); // opening animations for each game p
 document.body.insertAdjacentHTML("beforeend", '<dialog id="showcase-dialog" class="showcase" aria-label="Game showcase"></dialog>');
 
 // Renders the Showcase section on the home page as expanding slices
+// ---------- Home page Showcase: a stage for the selected game and a shelf of game case spines ----------
+let showcaseActive = null;   // appid (as text) of the game on the stage
+let showcasePicked = false;  // false until I choose one myself: until then the most recently played game is shown
+let showcaseSwap = 0;        // lets a newer click cancel an older stage change
+let showcaseFirstPaint = true;
+const scReduceMotion = () => Boolean(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const scGame = (id) => state.games.find((g) => String(g.appid) === String(id));
+
+function showcaseBadge(id) {
+  const game = scGame(id);
+  if (!game) return { status: "none", text: "NOT IN LIBRARY" };
+  const status = trackerStatus(id);
+  const label = status === "untracked" ? "Not tracked" : (statusLabels[status] || status);
+  return { status, text: `${label} · ${hours(game.playtimeForever)}`.toUpperCase() };
+}
+
+// The showcased game played most recently (hours in the last two weeks); otherwise the first on the shelf.
+function showcaseDefault(entries) {
+  let best = entries[0][0], most = 0;
+  for (const [id] of entries) {
+    const recent = scGame(id)?.playtimeTwoWeeks || 0;
+    if (recent > most) { best = id; most = recent; }
+  }
+  return best;
+}
+
+function stageMarkup(id, cfg) {
+  const game = scGame(id);
+  const badge = showcaseBadge(id);
+  const ach = game?.achievementSummary;
+  const done = ach?.total && ach.percentage >= 100;
+  const title = escapeHtml(cfg.title);
+  const cover = gamePhotos(id, "tall");
+  return {
+    info: `
+      <span class="stage-badge" data-status="${badge.status}">${escapeHtml(badge.text)}</span>
+      <h3 class="stage-title">${title}</h3>
+      <p class="stage-tagline">${escapeHtml(cfg.tagline)}</p>
+      ${ach?.total ? `<p class="stage-meta">${ach.unlocked}/${ach.total} achievements${done ? " · ★ 100%" : ""}</p>` : ""}
+      <div class="stage-actions">
+        <button class="button button-primary" type="button" data-act="open">Open Showcase →</button>
+        <button class="button button-secondary stage-more" type="button" data-act="more" aria-label="Quick details and tracker for ${title}">•••</button>
+      </div>`,
+    art: `
+      <div class="case-wrap">
+        <button class="disc" type="button" data-act="open" tabindex="-1" aria-label="Open ${title} showcase">
+          <span class="disc-art">${photoImg(cover)}</span><span class="disc-shine"></span>
+        </button>
+        <button class="case" type="button" data-act="open" aria-label="Open ${title} showcase">
+          <span class="case-cover">${photoImg(cover)}</span><span class="case-gloss"></span>
+        </button>
+      </div>`
+  };
+}
+
+// Puts a game on the stage. With reveal, the old case and disc fade away first and the new case unfolds, then its disc slides out.
+function paintStage(stage, id, reveal) {
+  const cfg = SHOWCASES[id];
+  const token = ++showcaseSwap;
+  const paint = () => {
+    const markup = stageMarkup(id, cfg);
+    stage.style.setProperty("--sc", cfg.theme.accent);
+    stage.dataset.appid = id;
+    stage.querySelector(".stage-info").innerHTML = markup.info;
+    stage.querySelector(".stage-art").innerHTML = markup.art;
+  };
+  const show = () => {
+    if (token !== showcaseSwap) return;
+    paint();
+    void stage.offsetWidth; // the new case starts in its hidden state, then eases into place
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (token === showcaseSwap) stage.classList.remove("is-leaving"); }));
+  };
+  if (!reveal) { stage.classList.remove("is-leaving"); paint(); return; }
+  stage.classList.add("is-leaving");
+  if (stage.dataset.appid) setTimeout(show, scReduceMotion() ? 120 : 260); else show();
+}
+
 function renderShowcase() {
   const grid = $("#showcase-grid");
   if (!grid) return;
@@ -69,38 +146,88 @@ function renderShowcase() {
     return;
   }
 
-  grid.innerHTML = entries.map(([id, cfg], index) => {
-    const game = state.games.find((g) => String(g.appid) === id);
-    const ach = game?.achievementSummary;
-    const done = ach?.total && ach.percentage >= 100;
-    const active = index === 0 ? "active" : "";
+  const ids = entries.map(([id]) => id);
+  const before = showcaseActive;
+  if (!ids.includes(showcaseActive)) { showcaseActive = null; showcasePicked = false; }
+  if (!showcasePicked) showcaseActive = showcaseDefault(entries);
 
-    return `
-      <button class="slice ${active} ${done ? "done" : ""}" data-appid="${id}" style="--sc:${escapeHtml(cfg.theme.accent)}" aria-label="Open ${escapeHtml(cfg.title)} showcase">
-        ${photoImg(gamePhotos(id, "wide"))}
-        ${done ? '<span class="slice-badge">★ 100%</span>' : ""}
-        <span class="s-vert">${escapeHtml(cfg.title)}</span>
-        <div class="s-info">
-          <h3>${escapeHtml(cfg.title)}</h3>
-          <p>${escapeHtml(cfg.tagline)}</p>
-          <div class="chips">
-            ${game ? `<span>${hours(game.playtimeForever)}</span>` : "<span>Not in library</span>"}
-            ${ach?.total ? `<span>${ach.unlocked}/${ach.total} achievements</span>` : ""}
-            <span class="s-open">Open showcase →</span>
-          </div>
+  grid.innerHTML = `
+    <div class="stage" id="showcase-stage">
+      <div class="stage-info"></div>
+      <div class="stage-art"></div>
+    </div>
+    <div class="shelf">
+      <p class="deck-label">The shelf</p>
+      <div class="shelf-scroll" role="listbox" aria-label="Showcased games. Arrow keys switch game, Enter opens it.">
+        <div class="shelf-row">
+          ${entries.map(([id, cfg]) => {
+            const game = scGame(id);
+            const done = game?.achievementSummary?.total && game.achievementSummary.percentage >= 100;
+            const title = escapeHtml(cfg.title);
+            return `
+          <button class="spine ${done ? "done" : ""}" type="button" role="option" data-appid="${id}" aria-selected="false" tabindex="-1" style="--sc:${escapeHtml(cfg.theme.accent)}" aria-label="${title}">
+            <span class="spine-body">
+              ${photoImg(gamePhotos(id, "tall"))}
+              <i class="spine-stripe top"></i><i class="spine-stripe bottom"></i>
+              <span class="spine-title">${title}</span>
+            </span>
+            <span class="spine-tip" role="presentation">${title} · ${game ? hours(game.playtimeForever) : "Not in library"}</span>
+          </button>`;
+          }).join("")}
+          <span class="shelf-ledge" aria-hidden="true"></span>
         </div>
-      </button>`;
-  }).join("");
+      </div>
+    </div>`;
+  grid.insertAdjacentHTML("afterbegin", '<p class="deck-label">The stage</p>');
 
-  const slices = grid.querySelectorAll(".slice");
-  slices.forEach((slice) => {
-    const activate = () => {
-      slices.forEach((s) => s.classList.remove("active"));
-      slice.classList.add("active");
-    };
-    slice.addEventListener("mouseenter", activate);
-    slice.addEventListener("focus", activate);
-    slice.addEventListener("click", () => openGame(Number(slice.dataset.appid)));
+  const stage = grid.querySelector("#showcase-stage");
+  const scroll = grid.querySelector(".shelf-scroll");
+  const spines = [...grid.querySelectorAll(".spine")];
+
+  const mark = (id, smooth) => {
+    spines.forEach((spine) => {
+      const on = spine.dataset.appid === id;
+      spine.classList.toggle("active", on);
+      spine.setAttribute("aria-selected", String(on));
+      spine.tabIndex = on ? 0 : -1;
+      if (on) {
+        const left = spine.offsetLeft - (scroll.clientWidth - spine.offsetWidth) / 2; // centre it on the shelf without moving the page
+        if (scroll.scrollTo) scroll.scrollTo({ left, behavior: smooth && !scReduceMotion() ? "smooth" : "auto" });
+        else scroll.scrollLeft = left;
+      }
+    });
+  };
+  const choose = (id) => {
+    showcasePicked = true;
+    if (id === showcaseActive) return;
+    showcaseActive = id;
+    mark(id, true);
+    paintStage(stage, id, true);
+  };
+
+  mark(showcaseActive, false);
+  // The very first paint (and a change of the default once my games have loaded) is revealed; a plain refresh of the same game is not.
+  paintStage(stage, showcaseActive, showcaseFirstPaint || showcaseActive !== before);
+  showcaseFirstPaint = false;
+
+  spines.forEach((spine) => spine.addEventListener("click", () => choose(spine.dataset.appid)));
+  stage.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-act]");
+    if (!button) return;
+    if (button.dataset.act === "more") baseOpenGame(Number(showcaseActive)); // quick details and tracker card
+    else openGame(Number(showcaseActive)); // the game's own showcase page, with its intro
+  });
+  scroll.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const now = spines.findIndex((spine) => spine.dataset.appid === showcaseActive);
+      const next = spines[(now + (event.key === "ArrowRight" ? 1 : -1) + spines.length) % spines.length];
+      choose(next.dataset.appid);
+      next.focus({ preventScroll: true });
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      openGame(Number(showcaseActive));
+    }
   });
 }
 
