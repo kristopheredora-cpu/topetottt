@@ -87,7 +87,10 @@ function stageMarkup(id, cfg) {
   const game = scGame(id);
   const badge = showcaseBadge(id);
   const ach = game?.achievementSummary;
-  const done = ach?.total && ach.percentage >= 100;
+  const rating = state.tracker[String(id)]?.rating;
+  const stats = [];
+  if (typeof rating === "number") stats.push(`<span>${rating}/10 <i class="star">★</i></span>`);
+  if (ach?.total) stats.push(`<span>${ach.unlocked}/${ach.total} achievements${ach.percentage >= 100 ? " · complete" : ""}</span>`);
   const title = escapeHtml(cfg.title);
   const cover = gamePhotos(id, "tall");
   return {
@@ -95,44 +98,52 @@ function stageMarkup(id, cfg) {
       <span class="stage-badge" data-status="${badge.status}">${escapeHtml(badge.text)}</span>
       <h3 class="stage-title">${title}</h3>
       <p class="stage-tagline">${escapeHtml(cfg.tagline)}</p>
-      ${ach?.total ? `<p class="stage-meta">${ach.unlocked}/${ach.total} achievements${done ? " · ★ 100%" : ""}</p>` : ""}
+      ${stats.length ? `<p class="stage-meta">${stats.join('<span class="sep" aria-hidden="true">·</span>')}</p>` : ""}
       <div class="stage-actions">
         <button class="button button-primary" type="button" data-act="open">Open Showcase →</button>
         <button class="button button-secondary stage-more" type="button" data-act="more" aria-label="Quick details and tracker for ${title}">•••</button>
       </div>`,
+    // The case comes before the disc so that hovering the case can nudge the disc (".case:hover ~ .disc").
     art: `
-      <div class="case-wrap">
-        <button class="disc" type="button" data-act="open" tabindex="-1" aria-label="Open ${title} showcase">
-          <span class="disc-art">${photoImg(cover)}</span><span class="disc-shine"></span>
-        </button>
+      <div class="case-wrap" style="--sc:${escapeHtml(cfg.theme.accent)}">
         <button class="case" type="button" data-act="open" aria-label="Open ${title} showcase">
           <span class="case-cover">${photoImg(cover)}</span><span class="case-gloss"></span>
+        </button>
+        <button class="disc" type="button" data-act="open" tabindex="-1" aria-label="Open ${title} showcase">
+          <span class="disc-art">${photoImg(cover)}</span><span class="disc-shine"></span>
         </button>
       </div>`
   };
 }
 
-// Puts a game on the stage. With reveal, the old case and disc tuck away quickly (120ms), then the new case rises in and its disc rolls out.
+// Puts a game on the stage. With reveal, the old case tucks downward (150ms) while the new case rises from the shelf (280ms) and its disc rolls out.
+// The two overlap, so the stage never goes empty or dark between games.
 function paintStage(stage, id, reveal) {
   const cfg = SHOWCASES[id];
   const token = ++showcaseSwap;
-  const paint = () => {
-    const markup = stageMarkup(id, cfg);
-    stage.style.setProperty("--sc", cfg.theme.accent);
-    stage.dataset.appid = id;
-    stage.querySelector(".stage-info").innerHTML = markup.info;
-    stage.querySelector(".stage-art").innerHTML = markup.art;
+  const markup = stageMarkup(id, cfg);
+  const art = stage.querySelector(".stage-art");
+  const info = stage.querySelector(".stage-info");
+  stage.style.setProperty("--sc", cfg.theme.accent); // the ambient glow eases to the new colour
+  stage.dataset.appid = id;
+  const rise = (wrap) => {
+    wrap.classList.add("is-in", "is-rolling"); // start low and tilted, disc tucked behind the case
+    void wrap.offsetWidth;
+    requestAnimationFrame(() => wrap.classList.remove("is-in")); // ...then ease into place
+    setTimeout(() => wrap.classList.remove("is-rolling"), 1000);
   };
-  if (!reveal) { stage.classList.remove("is-leaving", "is-entering"); paint(); return; }
-  const swap = () => {
-    if (token !== showcaseSwap) return; // a newer click took over
-    stage.classList.add("is-entering"); // the new case starts low and tilted...
-    stage.classList.remove("is-leaving");
-    paint();
-    void stage.offsetWidth;
-    requestAnimationFrame(() => { if (token === showcaseSwap) stage.classList.remove("is-entering"); }); // ...and rises into place
-  };
-  if (stage.dataset.appid) { stage.classList.add("is-leaving"); setTimeout(swap, scReduceMotion() ? 80 : 120); } else swap();
+  const outgoing = art.querySelectorAll(".case-wrap:not(.is-out)");
+  if (!reveal || !outgoing.length) {
+    art.innerHTML = markup.art;
+    info.innerHTML = markup.info;
+    if (reveal) rise(art.querySelector(".case-wrap"));
+    return;
+  }
+  outgoing.forEach((old) => { old.classList.add("is-out"); setTimeout(() => old.remove(), 220); });
+  art.insertAdjacentHTML("beforeend", markup.art);
+  rise(art.lastElementChild);
+  stage.classList.add("is-swapping"); // the text dips for a moment and comes straight back
+  setTimeout(() => { if (token !== showcaseSwap) return; info.innerHTML = markup.info; stage.classList.remove("is-swapping"); }, 90);
 }
 
 function renderShowcase() {
