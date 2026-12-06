@@ -13,7 +13,7 @@ function loadThemeCss(href) {
 
 function registerShowcase(appid, cfg) {
   SHOWCASES[appid] = cfg;
-  loadThemeCss(cfg.css ? `${cfg.css}?v=22` : cfg.css); // ?v= makes browsers pick up redesigned themes
+  loadThemeCss(cfg.css ? `${cfg.css}?v=23` : cfg.css); // ?v= makes browsers pick up redesigned themes
   document.dispatchEvent(new CustomEvent("showcase:changed"));
 }
 
@@ -51,7 +51,7 @@ gameImage = function (game) {
 const scLink = document.createElement("link");
 scLink.rel = "stylesheet"; scLink.href = "/showcase/showcase.css";
 document.head.append(scLink);
-loadThemeCss("/showcase/intros.css?v=22"); // opening animations for each game page
+loadThemeCss("/showcase/intros.css?v=23"); // opening animations for each game page
 document.body.insertAdjacentHTML("beforeend", '<dialog id="showcase-dialog" class="showcase" aria-label="Game showcase"></dialog>');
 
 // Renders the Showcase section on the home page as expanding slices
@@ -324,6 +324,14 @@ function showcaseAchievements(data, panel, cfg = {}) {
   }
 }
 
+// The hero title as HTML. A config can set titleAccent (for example "7") to wrap that part in <em class="sc-accent"> so a theme can colour it.
+function showcaseTitleHtml(cfg) {
+  const text = escapeHtml(cfg.title);
+  if (!cfg.titleAccent) return text;
+  const accent = escapeHtml(cfg.titleAccent);
+  return text.replace(accent, () => `<em class="sc-accent">${accent}</em>`);
+}
+
 async function openShowcase(appid) {
   const cfg = SHOWCASES[appid];
   const backLabel = showcaseFrom === "showcase" ? "← Back to showcase" : "← Back to library";
@@ -344,7 +352,7 @@ async function openShowcase(appid) {
       ${artImg("sc-hero-art", media("hero.jpg"), steamArt(appid, "library_hero.jpg"))}
       <div class="sc-top"><button class="sc-back" id="sc-close">${backLabel}</button></div>
       <div class="sc-hero-body">
-        <div class="sc-brand">${artImg("sc-logo", media("logo.png"), steamArt(appid, "logo.png"))}<h2 class="sc-title">${escapeHtml(cfg.title)}</h2></div>
+        <div class="sc-brand">${artImg("sc-logo", media("logo.png"), steamArt(appid, "logo.png"))}<h2 class="sc-title">${showcaseTitleHtml(cfg)}</h2></div>
         <p class="sc-tagline">${escapeHtml(cfg.tagline)}</p>
         <div class="sc-actions">
           <button class="sc-btn owner-only" id="sc-edit">Edit tracker entry</button>

@@ -28,6 +28,8 @@ The first visit in a browser tab plays the site intro (the name spells out and f
 | The Last of Us Part I | 1888930 | `games/the-last-of-us-part-i.js` | `themes/the-last-of-us-part-i.css` | `the-last-of-us-part-i/` | Overgrown field journal; flashlight sweep and drifting spores | Live. Add photos. |
 | The Last of Us Part II | 2531310 | `games/the-last-of-us-part-ii.js` | `themes/the-last-of-us-part-ii.css` | `the-last-of-us-part-ii/` | Rain-soaked Seattle; guitar string, lightning, red scratch | Live. Add photos. |
 | Grand Theft Auto IV | 12210 | `games/grand-theft-auto-iv.js` | `themes/grand-theft-auto-iv.css` | `grand-theft-auto-iv/` | Overcast Liberty City; borough sections, LCPD dossier, flip-phone notes; fog, sodium lamp and title slide | Live. Add photos. |
+| Resident Evil 7 Biohazard | 418370 | `games/resident-evil-7-biohazard.js` | `themes/resident-evil-7-biohazard.css` | `resident-evil-7-biohazard/` | Found-footage VHS in the Baker estate; static, REC, flashlight beam, sync-glitch title | Live. Add photos. |
+| Resident Evil Village | 1196590 | `games/resident-evil-village.js` | `themes/resident-evil-village.css` | `resident-evil-village/` | Snowbound gothic village and castle; falling snow, lantern, moonlight sweep, gold-ruled title | Live. Add photos. |
 | Wuthering Waves | 3513350 | - | - | `wuthering-waves/` | None | Photo only (no showcase). Set in `CARD_PHOTOS`. |
 
 Status values: Idea, In progress, Live, Live + photos, Photo only.
@@ -157,6 +159,7 @@ The library page uses Steam's poster art. `CARD_PHOTOS` in `manifest.js` is sepa
 | `details` | Rows in the details list, as `["Label", "Value"]` |
 | `photos` | Screenshot file names from its media folder |
 | `featuredAchievements` | Optional. Names to show first in a "Featured" block (matched ignoring case and punctuation) |
+| `titleAccent` | Optional. A part of the title (for example `"7"`) that the theme can colour; it is wrapped in `<em class="sc-accent">`. |
 | `notes` | Optional. `true` also shows my tracker notes on the page (owner only) |
 
 ## After changing a file
