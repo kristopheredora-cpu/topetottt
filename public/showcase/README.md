@@ -38,7 +38,7 @@ Status values: Idea, In progress, Live, Live + photos, Photo only.
 
 | Page | File | What's on it |
 |---|---|---|
-| Home | `index.html` | Hero carousel of the games I'm playing, Recently played, Your library strip, Showcase (a stage for the selected game and a shelf of case spines; click a spine to bring it to the stage, click the highlighted one again or press Enter to open it; ← → switch game), Insights |
+| Home | `index.html` | Hero carousel of the games I'm playing, Recently played (a spotlight card and a 2×2 grid), Your library (a gateway card with five top-played covers and a link to the Library page), Showcase (a stage for the selected game and a shelf of case spines; click a spine to bring it to the stage, click the highlighted one again or press Enter to open it; ← → switch game), Insights (the 100% club lists games with every achievement unlocked) |
 | Library | `library.html` | Poster grid like Steam's, with the hours played on each poster; search, sort (including first played), filters (All, Owned, Family, Showcased), size slider |
 | Top 5 | `top5.html` | Top 5 list with a live preview |
 | Achievements | `achievements.html` | Progress across every game, perfect games, latest unlocks |
@@ -168,4 +168,4 @@ Pages load scripts and styles with a version number (`?v=NN`), and the showcase 
 
 ## Change the Top 5
 
-Edit the appids in the `TOP5` list at the top of `public/top5.js`.
+Edit the appids in the `TOP5` list at the top of `public/top5.js` (currently Red Dead Redemption 2, Cyberpunk 2077, The Last of Us Part II Remastered, Ghost of Tsushima Director's Cut, God of War).

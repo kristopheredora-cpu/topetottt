@@ -1,5 +1,6 @@
 // The five games shown in the Top 5 list on the home page, in this order.
-const TOP5 = [1174180, 1091500, 2215430, 1593500, 1222140];
+// 1 Red Dead Redemption 2, 2 Cyberpunk 2077, 3 The Last of Us Part II Remastered, 4 Ghost of Tsushima Director's Cut, 5 God of War
+const TOP5 = [1174180, 1091500, 2531310, 2215430, 1593500];
 
 function renderTop5() {
   const listEl = $("#top5-list");

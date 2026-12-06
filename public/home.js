@@ -112,66 +112,71 @@ if (heroEl) {
   document.addEventListener("click", (event) => { if (!event.target.closest(".h-menu-wrap")) closeHeroMenus(); });
 }
 
-/* ---------- Recently played ---------- */
+/* ---------- Recently played: a spotlight card and a 2x2 grid ---------- */
 function renderRecentCards() {
   const grid = homeEl("recent-grid");
   if (!grid) return;
   const list = state.recent.slice(0, 5);
-  if (!list.length) { grid.innerHTML = '<p class="muted">No recently played games were returned by Steam.</p>'; return; }
-  grid.innerHTML = list.map((g) => {
-    const status = trackerStatus(g.appid);
-    const recent = g.playtimeTwoWeeks > 0;
-    return `<button class="rc-card" data-appid="${g.appid}">
-      <img loading="lazy" src="${escapeHtml(gameImage(g))}" alt="" onerror="${hideBroken}">
-      <span class="rc-body">
-        <span class="rc-title">${escapeHtml(g.name)}</span>
-        <span class="rc-hrs">${recent ? `${hours(g.playtimeTwoWeeks)} (2 wk)` : `${hours(g.playtimeForever)} total`}</span>
-        <span class="rc-status"><i class="dot s-${status}"></i>${escapeHtml(statusLabels[status] || "Not tracked")}</span>
+  if (!list.length) { grid.classList.add("solo"); grid.innerHTML = '<p class="muted">No recently played games were returned by Steam.</p>'; return; }
+  const [first, ...rest] = list;
+  const status = (g) => { const key = trackerStatus(g.appid); return { key, label: statusLabels[key] || "Not tracked" }; };
+  const top = status(first);
+  const feature = `<button class="rp-feature" data-appid="${first.appid}">
+      ${chainImg([steamArt(first.appid, "library_hero.jpg"), gameImage(first)], "rp-art")}
+      <span class="rp-shade"></span>
+      <span class="rp-badges"><b class="rp-pill">Most recent</b><span class="rp-state"><i class="dot s-${top.key}"></i>${escapeHtml(top.label)}</span></span>
+      <span class="rp-text">
+        <span class="rp-title">${escapeHtml(first.name)}</span>
+        <span class="rp-stats"><span><b>${hours(first.playtimeTwoWeeks)}</b> past 2 weeks</span><span><b>${hours(first.playtimeForever)}</b> total</span></span>
+      </span></button>`;
+  const side = rest.map((g) => {
+    const s = status(g);
+    return `<button class="rp-mini" data-appid="${g.appid}">
+      ${chainImg([gameImage(g)], "rp-thumb")}
+      <span class="rp-info">
+        <span class="rp-name">${escapeHtml(g.name)}</span>
+        <span class="rp-sub">${hours(g.playtimeTwoWeeks)} · past 2 weeks</span>
+        <span class="rp-state"><i class="dot s-${s.key}"></i>${escapeHtml(s.label)}</span>
       </span></button>`;
   }).join("");
-  grid.querySelectorAll(".rc-card").forEach((card) => card.addEventListener("click", () => openGame(Number(card.dataset.appid))));
+  grid.classList.toggle("solo", !side);
+  grid.innerHTML = feature + (side ? `<div class="rp-side">${side}</div>` : "");
+  grid.querySelectorAll("[data-appid]").forEach((card) => card.addEventListener("click", () => openGame(Number(card.dataset.appid))));
 }
 
-/* ---------- Your library: filter chips, sort, search, cover strip ---------- */
-const hl = { source: "all", sort: "playtime", q: "" };
-const hlSorters = {
-  playtime: (a, b) => b.playtimeForever - a.playtimeForever,
-  name: (a, b) => a.name.localeCompare(b.name),
-  recent: (a, b) => (b.playtimeTwoWeeks - a.playtimeTwoWeeks) || (b.playtimeForever - a.playtimeForever)
-};
-
-function libraryLink() {
-  const params = new URLSearchParams();
-  if (hl.source !== "all") params.set("source", hl.source);
-  if (hl.sort !== "playtime") params.set("sort", hl.sort);
-  if (hl.q) params.set("q", hl.q);
-  const query = params.toString();
-  return `/library.html${query ? `?${query}` : ""}`;
-}
-
+/* ---------- Your library: a gateway to the Library page ---------- */
 function renderHomeLibrary() {
-  const strip = homeEl("hl-strip");
-  if (!strip) return;
-  const games = state.games.filter((g) => (hl.source === "all" || g.source === hl.source) && g.name.toLowerCase().includes(hl.q)).sort(hlSorters[hl.sort]);
-  if (!games.length) { strip.innerHTML = `<p class="muted">${state.games.length ? "No games match." : "Loading your library…"}</p>`; return; }
-  const shown = games.slice(0, 10), rest = games.length - shown.length;
-  strip.innerHTML = shown.map((g) => `<button class="hl-tile" data-appid="${g.appid}" title="${escapeHtml(g.name)}">
-      ${chainImg([steamArt(g.appid, "library_600x900.jpg"), gameImage(g)])}<span class="hl-name">${escapeHtml(g.name)}</span></button>`).join("")
-    + (rest > 0 ? `<a class="hl-tile more" href="${libraryLink()}"><span class="plus">+</span><span>View ${rest} more</span></a>` : "");
-  strip.querySelectorAll(".hl-tile[data-appid]").forEach((tile) => tile.addEventListener("click", () => openGame(Number(tile.dataset.appid))));
-}
-
-const hlChips = homeEl("hl-chips");
-if (hlChips) {
-  hlChips.addEventListener("click", (event) => {
-    const chip = event.target.closest(".chip");
-    if (!chip) return;
-    hl.source = chip.dataset.source;
-    hlChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === chip));
-    renderHomeLibrary();
-  });
-  homeEl("hl-sort").addEventListener("change", (event) => { hl.sort = event.target.value; renderHomeLibrary(); });
-  homeEl("hl-search").addEventListener("input", (event) => { hl.q = event.target.value.trim().toLowerCase(); renderHomeLibrary(); });
+  const box = homeEl("library-gateway");
+  if (!box) return;
+  if (!state.games.length) { box.innerHTML = '<p class="muted">Loading your library…</p>'; return; }
+  const total = state.games.length;
+  const owned = state.games.filter((g) => g.source !== "family").length;
+  const family = total - owned;
+  const minutes = state.games.reduce((sum, g) => sum + (g.playtimeForever || 0), 0);
+  const entries = Object.values(state.tracker);
+  const completed = entries.filter((e) => e && e.status === "completed").length;
+  const backlog = entries.filter((e) => e && e.status === "backlog").length;
+  const covers = sortedByPlaytime().slice(0, 5);
+  box.innerHTML = `
+    <div class="gw">
+      <div class="gw-info">
+        <p class="eyebrow">The collection</p>
+        <h2>Your Library</h2>
+        <p class="gw-line">Every game I own or play through family sharing, with my playtime and progress.</p>
+        <div class="gw-stats">
+          <div class="gw-stat"><span>Total games</span><strong>${number(total)}</strong><small>${number(owned)} Owned · ${number(family)} Family Shared</small></div>
+          <div class="gw-stat"><span>Total playtime</span><strong>${number(Math.round(minutes / 60))} hrs</strong><small>across ${number(state.games.filter((g) => g.playtimeForever > 0).length)} played games</small></div>
+          <div class="gw-stat"><span>Completed / Backlog</span><strong>${completed} / ${backlog}</strong><small>from my tracker</small></div>
+        </div>
+        <a class="button button-primary gw-cta" href="/library.html">Explore Full Library →<b>${number(total)} games</b></a>
+      </div>
+      <div class="gw-covers">
+        ${covers.map((g) => `<button class="gw-cover" data-appid="${g.appid}" aria-label="${escapeHtml(g.name)}, ${hours(g.playtimeForever)}">
+          ${chainImg([steamArt(g.appid, "library_600x900.jpg"), gameImage(g)])}
+          <span class="gw-tip">${escapeHtml(g.name)} · ${hours(g.playtimeForever)}</span></button>`).join("")}
+      </div>
+    </div>`;
+  box.querySelectorAll(".gw-cover").forEach((cover) => cover.addEventListener("click", () => openGame(Number(cover.dataset.appid))));
 }
 
 /* ---------- Insights ---------- */
@@ -195,22 +200,29 @@ function renderInsights() {
   const seg = Object.entries(counts).filter(([, n]) => n).map(([k, n]) => `<i class="s-${k}" style="width:${(n / total) * 100}%" title="${labels[k]}: ${n}"></i>`).join("");
   const legend = Object.entries(counts).map(([k, n]) => `<div><span class="dot s-${k}"></span>${labels[k]}<b>${n}</b></div>`).join("");
 
-  // 100% club: games marked Completed in the tracker, or with every achievement unlocked.
-  const done = state.games.filter((g) => state.tracker[String(g.appid)]?.status === "completed" || (g.achievementSummary?.total && g.achievementSummary.percentage >= 100))
-    .sort((a, b) => b.playtimeForever - a.playtimeForever);
-  const playing = state.games.filter((g) => state.tracker[String(g.appid)]?.status === "playing")
-    .sort((a, b) => b.playtimeForever - a.playtimeForever).slice(0, done.length ? 3 : 4);
+  // 100% club: the same rule as the Achievements page, every achievement unlocked (unlocked === total && total > 0).
+  // The live summary is used when this page has one; otherwise the scan the Achievements page keeps in this browser.
+  const scan = (() => { try { return JSON.parse(localStorage.getItem("achievementsCacheV1") || "null")?.items || {}; } catch (error) { return {}; } })();
+  const isPerfect = (g) => {
+    const live = g.achievementSummary;
+    if (live && live.total > 0) return live.unlocked === live.total;
+    const seen = scan[g.appid];
+    return Boolean(seen && seen.t > 0 && seen.u === seen.t);
+  };
+  const done = state.games.filter(isPerfect).sort((a, b) => b.playtimeForever - a.playtimeForever);
+  const playing = state.games.filter((g) => state.tracker[String(g.appid)]?.status === "playing" && !isPerfect(g))
+    .sort((a, b) => b.playtimeForever - a.playtimeForever).slice(0, done.length > 3 ? 2 : 3);
   const clubRow = (g, gold) => `<button class="club-row ${gold ? "gold" : ""}" data-appid="${g.appid}">
       <img loading="lazy" src="${escapeHtml(gameImage(g))}" alt="" onerror="${hideBroken}">
       <div><div class="name">${escapeHtml(g.name)}</div><div class="bar"><span style="width:${gold ? 100 : 50}%"></span></div></div>
       <span class="pct">${gold ? "★ 100%" : "Playing"}</span></button>`;
-  const club = (done.length ? `<p class="club-sub">Finished / 100% games</p>${done.slice(0, 4).map((g) => clubRow(g, true)).join("")}` : '<p class="club-sub">No finished games yet.</p>')
+  const club = (done.length ? `<p class="club-sub">All achievements unlocked</p>${done.map((g) => clubRow(g, true)).join("")}` : '<p class="club-sub">No 100% games yet.</p>')
     + (playing.length ? `<p class="club-sub">Currently playing</p>${playing.map((g) => clubRow(g, false)).join("")}` : "");
 
   grid.innerHTML = `
     <article class="panel"><h3>Most played</h3><div class="rank-list">${rank}</div></article>
     <article class="panel"><h3>Tracker breakdown</h3><div class="seg">${seg}</div><div class="legend">${legend}</div></article>
-    <article class="panel"><h3>100% club</h3><div class="club-list">${club}</div></article>`;
+    <article class="panel"><h3>100% club<span class="club-count">${done.length}</span></h3><div class="club-list">${club}</div></article>`;
   grid.querySelectorAll(".rank-row, .club-row").forEach((row) => row.addEventListener("click", () => openGame(Number(row.dataset.appid))));
 }
 

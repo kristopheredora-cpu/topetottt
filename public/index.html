@@ -7,7 +7,7 @@
   <meta name="description" content="TOPETOTTT: a personal Steam gaming portfolio and game tracker.">
   <title>TOPETOTTT — Gaming Portfolio</title>
   <script>(function(d){var m=!matchMedia("(prefers-reduced-motion: reduce)").matches;if("IntersectionObserver"in window&&m)d.classList.add("reveal-on");try{if(m&&(location.search.indexOf("intro")>-1||!sessionStorage.getItem("introSeen"))){d.classList.add("intro-pending");setTimeout(function(){d.classList.remove("intro-pending")},8000)}}catch(e){}try{if(sessionStorage.getItem("portfolioAdminToken"))d.classList.add("is-owner")}catch(e){}})(document.documentElement)</script>
-  <link rel="stylesheet" href="/styles.css?v=26">
+  <link rel="stylesheet" href="/styles.css?v=27">
 </head>
 <body data-page="home">
   <section id="home" class="hero-wrap">
@@ -23,26 +23,11 @@
   <main>
     <section id="recent" class="section first reveal">
       <div class="section-heading"><div><h2>Recently Played</h2></div><a class="section-link" href="/library.html?sort=recent">View all →</a></div>
-      <div id="recent-grid" class="rc-row"><p class="muted">Loading recent games…</p></div>
+      <div id="recent-grid" class="rp"><p class="muted">Loading recent games…</p></div>
     </section>
 
     <section id="library" class="section reveal">
-      <div class="section-heading"><div><h2>Your Library</h2></div><a class="section-link" href="/library.html">Open full library →</a></div>
-      <div class="hl-controls">
-        <div id="hl-chips" class="chips-row">
-          <button class="chip active" data-source="all">All</button>
-          <button class="chip" data-source="owned">Owned</button>
-          <button class="chip" data-source="family">Family Shared</button>
-        </div>
-        <span class="grow"></span>
-        <select id="hl-sort" aria-label="Sort games">
-          <option value="playtime">Sort by: Playtime</option>
-          <option value="name">Sort by: Name</option>
-          <option value="recent">Sort by: Recently played</option>
-        </select>
-        <input id="hl-search" type="search" placeholder="Search your library…" aria-label="Search your library">
-      </div>
-      <div id="hl-strip" class="hl-strip"><p class="muted">Loading your library…</p></div>
+      <div id="library-gateway"><p class="muted">Loading your library…</p></div>
     </section>
 
     <section id="showcase" class="section reveal">
@@ -60,7 +45,7 @@
   <script src="/shell.js?v=21" defer></script>
   <script src="/app.js" defer></script>
   <script src="/dialog.js?v=22" defer></script>
-  <script src="/home.js?v=20" defer></script>
+  <script src="/home.js?v=27" defer></script>
   <script src="/showcase/manifest.js" defer></script>
   <script src="/showcase/showcase.js?v=28" defer></script>
 </body>
