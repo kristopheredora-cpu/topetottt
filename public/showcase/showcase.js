@@ -62,6 +62,8 @@ let showcaseSwap = 0;        // lets a newer click cancel an older stage change
 let showcaseFirstPaint = true;
 let showcaseFrom = null;     // where the next showcase page is opened from. "showcase" = the home page shelf, which changes the back button.
 let showcaseLaunching = false;
+let showcaseReturnPulse = false; // true after opening a showcase from the shelf, so closing it pulses the stage cover
+let showcaseArrivalDone = false;
 const scReduceMotion = () => Boolean(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const scGame = (id) => state.games.find((g) => String(g.appid) === String(id));
 
@@ -90,7 +92,7 @@ function stageMarkup(id, cfg) {
   const rating = state.tracker[String(id)]?.rating;
   const stats = [];
   if (typeof rating === "number") stats.push(`<span>${rating}/10 <i class="star">★</i></span>`);
-  if (ach?.total) stats.push(`<span>${ach.unlocked}/${ach.total} achievements${ach.percentage >= 100 ? " · complete" : ""}</span>`);
+  if (ach?.total) stats.push(`<span>${ach.unlocked}/${ach.total} Achievements${ach.percentage >= 100 ? " · complete" : ""}</span>`);
   const title = escapeHtml(cfg.title);
   const cover = gamePhotos(id, "tall");
   return {
@@ -146,6 +148,21 @@ function paintStage(stage, id, reveal) {
   setTimeout(() => { if (token !== showcaseSwap) return; info.innerHTML = markup.info; stage.classList.remove("is-swapping"); }, 90);
 }
 
+// A soft glow on the stage cover (350ms), used when coming back to the Showcase section.
+function pulseArrival() {
+  const wrap = document.querySelector("#showcase-stage .case-wrap:not(.is-out)");
+  if (!wrap) return;
+  wrap.classList.remove("is-arriving");
+  void wrap.offsetWidth;
+  wrap.classList.add("is-arriving");
+  setTimeout(() => wrap.classList.remove("is-arriving"), 400);
+}
+window.addEventListener("hashchange", () => { if (location.hash === "#showcase") pulseArrival(); });
+// Closing a showcase page that was opened from the shelf is a return to the stage: pulse the cover.
+document.addEventListener("close", (event) => {
+  if (event.target && event.target.id === "showcase-dialog" && showcaseReturnPulse) { showcaseReturnPulse = false; setTimeout(pulseArrival, 60); }
+}, true);
+
 function renderShowcase() {
   const grid = $("#showcase-grid");
   if (!grid) return;
@@ -179,7 +196,8 @@ function renderShowcase() {
             const done = game?.achievementSummary?.total && game.achievementSummary.percentage >= 100;
             const title = escapeHtml(cfg.title);
             return `
-          <button class="spine ${done ? "done" : ""}" type="button" role="option" data-appid="${id}" aria-selected="false" tabindex="-1" style="--sc:${escapeHtml(cfg.theme.accent)}" aria-label="${title}">
+          <button class="spine ${done ? "done" : ""}" type="button" role="option" data-appid="${id}" aria-selected="false" tabindex="-1" style="--sc:${escapeHtml(cfg.theme.accent)}" aria-label="${title}"
+            data-tip="${title} · ${game ? hours(game.playtimeForever) : "Not in library"}" data-tip-open="${title} · Open Showcase →">
             <span class="spine-body">
               ${photoImg(gamePhotos(id, "tall"))}
               <i class="spine-stripe top"></i><i class="spine-stripe bottom"></i>
@@ -204,6 +222,8 @@ function renderShowcase() {
       spine.classList.toggle("active", on);
       spine.setAttribute("aria-selected", String(on));
       spine.tabIndex = on ? 0 : -1;
+      const tip = spine.querySelector(".spine-tip");
+      if (tip) tip.textContent = on ? spine.dataset.tipOpen : spine.dataset.tip; // the active spine says what a click will do
       if (on) {
         const left = spine.offsetLeft - (scroll.clientWidth - spine.offsetWidth) / 2; // centre it on the shelf without moving the page
         if (scroll.scrollTo) scroll.scrollTo({ left, behavior: smooth && !scReduceMotion() ? "smooth" : "auto" });
@@ -213,7 +233,7 @@ function renderShowcase() {
   };
   const choose = (id) => {
     showcasePicked = true;
-    if (id === showcaseActive) return;
+    if (id === showcaseActive) { launch(stage.querySelector(".case-wrap:not(.is-out)")); return; } // the active spine again: open its showcase
     showcaseActive = id;
     mark(id, true);
     paintStage(stage, id, true);
@@ -223,11 +243,20 @@ function renderShowcase() {
   // The very first paint (and a change of the default once my games have loaded) is revealed; a plain refresh of the same game is not.
   paintStage(stage, showcaseActive, showcaseFirstPaint || showcaseActive !== before);
   showcaseFirstPaint = false;
+  // Arriving with #showcase in the address (the menu link, a reload, coming back): pulse the cover once it has risen into place.
+  if (location.hash === "#showcase" && !showcaseArrivalDone && state.games.length) { showcaseArrivalDone = true; setTimeout(pulseArrival, 850); }
 
   spines.forEach((spine) => spine.addEventListener("click", () => choose(spine.dataset.appid)));
   const launch = (wrap) => {
     if (showcaseLaunching) return;
-    const go = () => { showcaseLaunching = false; wrap?.classList.remove("is-pulsing"); showcaseFrom = "showcase"; openGame(Number(showcaseActive)); };
+    const go = () => {
+      showcaseLaunching = false;
+      wrap?.classList.remove("is-pulsing");
+      showcaseFrom = "showcase"; // the page's back button will say "Back to showcase"
+      showcaseReturnPulse = true;
+      try { history.replaceState(null, "", "#showcase"); } catch (error) { /* not essential */ }
+      openGame(Number(showcaseActive));
+    };
     if (!wrap || scReduceMotion()) return go();
     showcaseLaunching = true;
     wrap.classList.add("is-pulsing"); // 180ms lift and glow, then the page opens
