@@ -60,6 +60,8 @@ let showcaseActive = null;   // appid (as text) of the game on the stage
 let showcasePicked = false;  // false until I choose one myself: until then the most recently played game is shown
 let showcaseSwap = 0;        // lets a newer click cancel an older stage change
 let showcaseFirstPaint = true;
+let showcaseFrom = null;     // where the next showcase page is opened from. "showcase" = the home page shelf, which changes the back button.
+let showcaseLaunching = false;
 const scReduceMotion = () => Boolean(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const scGame = (id) => state.games.find((g) => String(g.appid) === String(id));
 
@@ -110,7 +112,7 @@ function stageMarkup(id, cfg) {
   };
 }
 
-// Puts a game on the stage. With reveal, the old case and disc fade away first and the new case unfolds, then its disc slides out.
+// Puts a game on the stage. With reveal, the old case and disc tuck away quickly (120ms), then the new case rises in and its disc rolls out.
 function paintStage(stage, id, reveal) {
   const cfg = SHOWCASES[id];
   const token = ++showcaseSwap;
@@ -121,15 +123,16 @@ function paintStage(stage, id, reveal) {
     stage.querySelector(".stage-info").innerHTML = markup.info;
     stage.querySelector(".stage-art").innerHTML = markup.art;
   };
-  const show = () => {
-    if (token !== showcaseSwap) return;
+  if (!reveal) { stage.classList.remove("is-leaving", "is-entering"); paint(); return; }
+  const swap = () => {
+    if (token !== showcaseSwap) return; // a newer click took over
+    stage.classList.add("is-entering"); // the new case starts low and tilted...
+    stage.classList.remove("is-leaving");
     paint();
-    void stage.offsetWidth; // the new case starts in its hidden state, then eases into place
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (token === showcaseSwap) stage.classList.remove("is-leaving"); }));
+    void stage.offsetWidth;
+    requestAnimationFrame(() => { if (token === showcaseSwap) stage.classList.remove("is-entering"); }); // ...and rises into place
   };
-  if (!reveal) { stage.classList.remove("is-leaving"); paint(); return; }
-  stage.classList.add("is-leaving");
-  if (stage.dataset.appid) setTimeout(show, scReduceMotion() ? 120 : 260); else show();
+  if (stage.dataset.appid) { stage.classList.add("is-leaving"); setTimeout(swap, scReduceMotion() ? 80 : 120); } else swap();
 }
 
 function renderShowcase() {
@@ -211,11 +214,20 @@ function renderShowcase() {
   showcaseFirstPaint = false;
 
   spines.forEach((spine) => spine.addEventListener("click", () => choose(spine.dataset.appid)));
+  const launch = (wrap) => {
+    if (showcaseLaunching) return;
+    const go = () => { showcaseLaunching = false; wrap?.classList.remove("is-pulsing"); showcaseFrom = "showcase"; openGame(Number(showcaseActive)); };
+    if (!wrap || scReduceMotion()) return go();
+    showcaseLaunching = true;
+    wrap.classList.add("is-pulsing"); // 180ms lift and glow, then the page opens
+    setTimeout(go, 180);
+  };
   stage.addEventListener("click", (event) => {
     const button = event.target.closest("[data-act]");
     if (!button) return;
     if (button.dataset.act === "more") baseOpenGame(Number(showcaseActive)); // quick details and tracker card
-    else openGame(Number(showcaseActive)); // the game's own showcase page, with its intro
+    else if (button.closest(".case-wrap")) launch(button.closest(".case-wrap")); // the case or the disc
+    else launch(null); // the Open Showcase button
   });
   scroll.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -226,7 +238,7 @@ function renderShowcase() {
       next.focus({ preventScroll: true });
     } else if (event.key === "Enter") {
       event.preventDefault();
-      openGame(Number(showcaseActive));
+      launch(null);
     }
   });
 }
@@ -274,6 +286,8 @@ function showcaseAchievements(data, panel, cfg = {}) {
 
 async function openShowcase(appid) {
   const cfg = SHOWCASES[appid];
+  const backLabel = showcaseFrom === "showcase" ? "← Back to showcase" : "← Back to library";
+  showcaseFrom = null;
   const game = state.games.find((g) => g.appid === appid) || state.recent.find((g) => g.appid === appid)
     || { appid, name: cfg.title, playtimeForever: 0, playtimeTwoWeeks: 0 };
   state.selectedGame = game;
@@ -288,7 +302,7 @@ async function openShowcase(appid) {
   dlg.innerHTML = `
     <section class="sc-hero">
       ${artImg("sc-hero-art", media("hero.jpg"), steamArt(appid, "library_hero.jpg"))}
-      <div class="sc-top"><button class="sc-back" id="sc-close">← Back to library</button></div>
+      <div class="sc-top"><button class="sc-back" id="sc-close">${backLabel}</button></div>
       <div class="sc-hero-body">
         <div class="sc-brand">${artImg("sc-logo", media("logo.png"), steamArt(appid, "logo.png"))}<h2 class="sc-title">${escapeHtml(cfg.title)}</h2></div>
         <p class="sc-tagline">${escapeHtml(cfg.tagline)}</p>

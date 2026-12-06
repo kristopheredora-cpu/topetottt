@@ -622,10 +622,14 @@ html.is-owner .gd-token{display:none}
 .gd-hint{margin:-4px 0 0;font-size:12px}
 
 /* ---- Showcase deck ---- */
+@property --glow{syntax:"<color>";inherits:false;initial-value:#a855f7}
 .deck{display:grid;gap:6px}
 .deck-label{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa}
-.stage{--sc:#a855f7;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:32px;min-height:460px}
-.stage-info{position:relative;z-index:1;transition:opacity .28s ease,transform .28s ease}
+
+/* The stage: the info column and the case sit together in the middle, with a soft glow in the game's colour behind them */
+.stage{--sc:#a855f7;--glow:var(--sc);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,520px) auto;justify-content:center;align-items:center;column-gap:clamp(24px,5vw,72px);min-height:440px;transition:--glow 400ms ease}
+.stage::before{content:"";position:absolute;inset:-14% 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 55% 70% at 64% 50%,var(--glow),transparent 72%);opacity:.14}
+.stage-info{position:relative;z-index:1;transition:opacity .26s ease,transform .26s ease}
 .stage-badge{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#6d28d9,#9333ea);color:#f5ebff;font-size:14px;font-weight:700;letter-spacing:.05em;box-shadow:0 8px 24px rgba(147,51,234,.35)}
 .stage-badge[data-status=completed]{background:rgba(125,211,252,.13);color:#bae6fd;box-shadow:inset 0 0 0 1px rgba(125,211,252,.4)}
 .stage-badge[data-status=backlog]{background:rgba(251,191,36,.12);color:#fde68a;box-shadow:inset 0 0 0 1px rgba(251,191,36,.4)}
@@ -638,40 +642,52 @@ html.is-owner .gd-token{display:none}
 .stage-actions .button{min-height:48px;border-radius:999px}
 .stage-more{width:52px;padding:0;letter-spacing:.12em}
 .stage-art{display:flex;justify-content:center;padding:18px 0;perspective:1400px}
-.case-wrap{--w:clamp(190px,23vw,300px);position:relative;width:var(--w);margin-right:calc(var(--w) * .5)}
+.case-wrap{--w:clamp(190px,23vw,300px);position:relative;width:var(--w);margin-right:calc(var(--w) * .36)}
 
 /* The case: a glossy plastic frame around vertical cover art */
 .case{position:relative;z-index:2;display:block;width:100%;aspect-ratio:2/3;padding:8px;border:0;border-radius:18px;cursor:pointer;
   background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.1) 38%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.26));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.25),inset 4px 0 8px rgba(255,255,255,.14),0 34px 60px rgba(0,0,0,.65),0 0 90px color-mix(in srgb,var(--sc) 42%,transparent);
-  transform:rotateY(-7deg);transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .28s ease,box-shadow .35s}
+  transform:translateY(0) scale(1) rotateY(0);transition:transform 320ms cubic-bezier(.22,1,.36,1),opacity 180ms ease,box-shadow .35s}
 .case::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;z-index:3;width:10px;border-radius:11px 0 0 11px;background:linear-gradient(90deg,rgba(0,0,0,.5),transparent);pointer-events:none}
 .case-cover{position:relative;display:block;width:100%;height:100%;border-radius:11px;overflow:hidden;background:#13111c}
 .case-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .case-gloss{position:absolute;inset:8px;border-radius:11px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.28),rgba(255,255,255,0) 32%),linear-gradient(0deg,rgba(0,0,0,.25),transparent 30%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.case:hover,.case:focus-visible{transform:rotateY(0) scale(1.03);outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.35),inset 4px 0 8px rgba(255,255,255,.18),0 40px 70px rgba(0,0,0,.7),0 0 130px color-mix(in srgb,var(--sc) 68%,transparent)}
+.case:hover,.case:focus-visible{transform:scale(1.03);outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.35),inset 4px 0 8px rgba(255,255,255,.18),0 40px 70px rgba(0,0,0,.7),0 0 130px color-mix(in srgb,var(--sc) 68%,transparent)}
 
-/* The disc slides out from behind the right edge of the case, and turns slowly */
-.disc{position:absolute;z-index:1;top:calc(var(--w) * .3);left:calc(var(--w) * .05);width:calc(var(--w) * .9);height:calc(var(--w) * .9);padding:0;border:0;border-radius:50%;background:#0b0a10;cursor:pointer;
-  box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 60px color-mix(in srgb,var(--sc) 30%,transparent);
-  transform:translateX(calc(var(--w) * .55));transition:transform .95s cubic-bezier(.22,1,.36,1) .18s,opacity .4s ease .18s,box-shadow .35s}
-.disc:hover,.disc:focus-visible{transform:translateX(calc(var(--w) * .55)) scale(1.03);outline:none;box-shadow:0 22px 46px rgba(0,0,0,.65),0 0 100px color-mix(in srgb,var(--sc) 55%,transparent)}
-.disc-art{position:absolute;inset:0;border-radius:50%;overflow:hidden;animation:disc-spin 28s linear infinite}
+/* The disc rolls out from behind the right edge of the case, then turns slowly */
+.disc{position:absolute;z-index:1;top:calc(var(--w) * .3);left:calc(var(--w) * .05);width:calc(var(--w) * .9);height:calc(var(--w) * .9);padding:0;border:1.5px solid rgba(255,255,255,.5);border-radius:50%;background:#0b0a10;cursor:pointer;
+  box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 60px color-mix(in srgb,var(--sc) 30%,transparent),0 0 0 1px rgba(0,0,0,.6);
+  transform:translateX(44%) rotate(0deg);transition:transform 720ms cubic-bezier(.22,1,.36,1) 140ms,opacity 200ms ease 140ms,box-shadow .35s}
+.disc:hover,.disc:focus-visible{transform:translateX(44%) rotate(0deg) scale(1.03);outline:none;box-shadow:0 22px 46px rgba(0,0,0,.65),0 0 100px color-mix(in srgb,var(--sc) 55%,transparent),0 0 0 1px rgba(0,0,0,.6)}
+.disc-art{position:absolute;inset:0;border-radius:50%;overflow:hidden;animation:disc-spin 24s linear infinite}
 .disc-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 30%}
 .disc-shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,#0b0a10 0 6.5%,rgba(255,255,255,.55) 6.8% 7.6%,rgba(190,170,230,.28) 8% 19%,rgba(255,255,255,.1) 19.4% 20.2%,transparent 20.6%),
+    linear-gradient(125deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.12) 22%,transparent 38%,transparent 62%,rgba(255,255,255,.2) 80%,transparent 92%),
     conic-gradient(from 25deg,transparent 0 22%,rgba(255,255,255,.22) 30%,transparent 40%,transparent 72%,rgba(255,255,255,.18) 82%,transparent 92%),
     repeating-radial-gradient(circle,transparent 0 3px,rgba(255,255,255,.035) 3px 4px);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 18px rgba(0,0,0,.45)}
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 0 3px rgba(0,0,0,.35),inset 0 0 22px rgba(0,0,0,.45)}
 @keyframes disc-spin{to{transform:rotate(360deg)}}
 
-/* Changing game: the old case and disc fade out, the new case unfolds, then its disc slides out */
-.stage.is-leaving .stage-info{opacity:0;transform:translateY(10px)}
-.stage.is-leaving .case{opacity:0;transform:rotateY(-30deg) scale(.93);transition-duration:.25s}
-.stage.is-leaving .disc{opacity:0;transform:translateX(0) rotate(-50deg);transition-duration:.25s;transition-delay:0s}
+/* Changing game: the old case tucks away (120ms), then the new case rises from the shelf (320ms) and its disc rolls out */
+.stage.is-leaving .stage-info{opacity:0;transform:translateY(6px);transition-duration:.12s}
+.stage.is-leaving .case{opacity:0;transform:translateY(10px) scale(.96);transition:transform 120ms ease-in,opacity 120ms ease-in}
+.stage.is-leaving .disc{opacity:0;transform:translateX(0) rotate(-40deg);transition:transform 120ms ease-in,opacity 120ms ease-in}
+.stage.is-entering .stage-info{opacity:0;transform:translateY(6px);transition:none}
+.stage.is-entering .case{opacity:0;transform:translateY(20px) scale(.94) rotateY(-8deg);transition:none}
+.stage.is-entering .disc{opacity:0;transform:translateX(0) rotate(-40deg);transition:none}
+
+/* Clicking the cover: a quick lift and glow (180ms) before the page opens */
+.case-wrap.is-pulsing .case{animation:case-pulse 180ms ease-out forwards}
+.case-wrap.is-pulsing .disc{transform:translateX(44%) rotate(0deg) scale(1.05);transition-delay:0s;transition-duration:180ms}
+@keyframes case-pulse{
+  0%{transform:scale(1.03)}
+  60%{transform:translateY(-10px) scale(1.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.4),0 46px 80px rgba(0,0,0,.7),0 0 170px color-mix(in srgb,var(--sc) 85%,transparent)}
+  100%{transform:translateY(-6px) scale(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.4),0 44px 76px rgba(0,0,0,.7),0 0 150px color-mix(in srgb,var(--sc) 80%,transparent)}}
 
 /* The shelf: a dark glass ledge with a violet rim, and uniform case spines standing on it */
-.shelf-scroll{overflow-x:auto;overflow-y:hidden;padding:64px 0 54px;scrollbar-width:thin;scrollbar-color:#3b2a5a transparent}
+.shelf-scroll{overflow-x:auto;overflow-y:hidden;padding:88px 0 54px;scrollbar-width:thin;scrollbar-color:#3b2a5a transparent}
 .shelf-row{position:relative;display:flex;align-items:flex-end;gap:10px;width:max-content;min-width:100%;padding:0 38px;justify-content:center}
 .shelf-ledge{position:absolute;left:0;right:0;bottom:-28px;height:30px;pointer-events:none;filter:drop-shadow(0 16px 14px rgba(0,0,0,.7))}
 .shelf-ledge::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(168,85,247,.34),rgba(26,21,40,.96) 38%,#0b0a10);clip-path:polygon(1.8% 0,98.2% 0,100% 100%,0 100%)}
@@ -680,9 +696,10 @@ html.is-owner .gd-token{display:none}
 .spine-body{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#13111c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .spine-body img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:brightness(.5) saturate(.9);transition:filter .35s}
 .spine-body::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.06) 9%,transparent 22%,transparent 72%,rgba(0,0,0,.55) 100%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 35%)}
+.spine-body::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent 0,rgba(6,5,12,.8) 24%,rgba(6,5,12,.8) 76%,transparent 100%),linear-gradient(0deg,rgba(6,5,12,.55),transparent 18%,transparent 82%,rgba(6,5,12,.55))}
 .spine-stripe{position:absolute;left:0;right:0;z-index:3;height:3px;background:var(--sc)}
 .spine-stripe.top{top:0}.spine-stripe.bottom{bottom:0}
-.spine-title{position:absolute;left:50%;top:50%;z-index:3;max-height:calc(100% - 22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;writing-mode:vertical-rl;transform:translate(-50%,-50%) rotate(180deg);font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.spine-title{position:absolute;left:50%;top:50%;z-index:3;max-height:calc(100% - 22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;writing-mode:vertical-rl;transform:translate(-50%,-50%) rotate(180deg);font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.95),0 0 3px #000}
 .spine:hover,.spine:focus-visible{z-index:3;outline:none;transform:translateY(-14px) scale(1.03);box-shadow:0 0 0 2px var(--sc),0 14px 30px rgba(0,0,0,.6),0 0 28px color-mix(in srgb,var(--sc) 60%,transparent)}
 .spine:hover img,.spine:focus-visible img,.spine.active img{filter:brightness(.92) saturate(1.05)}
 .spine.active{transform:translateY(-8px);box-shadow:0 0 0 2px var(--sc),0 10px 26px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--sc) 55%,transparent)}
@@ -696,7 +713,7 @@ html.is-owner .gd-token{display:none}
 .spine:last-of-type:hover .spine-tip,.spine:last-of-type:focus-visible .spine-tip{transform:translate(0,0)}
 
 @media(max-width:860px){
-  .stage{grid-template-columns:1fr;gap:6px;min-height:0}
+  .stage{grid-template-columns:1fr;row-gap:6px;min-height:0}
   .stage-art{order:-1;padding:10px 0 0}
   .case-wrap{--w:clamp(150px,44vw,240px)}
   .stage-actions{margin-top:22px}
@@ -704,14 +721,14 @@ html.is-owner .gd-token{display:none}
   .shelf-row{justify-content:flex-start}
 }
 @media(prefers-reduced-motion:reduce){
-  .disc-art{animation:none}
-  .case,.stage:not(.is-leaving) .case{transform:none;transition:opacity .2s}
-  .stage.is-leaving .case{transform:none}
-  .disc,.stage.is-leaving .disc{transition:opacity .2s}
-  .stage.is-leaving .disc{transform:translateX(calc(var(--w) * .55))}
+  .disc-art{animation-play-state:paused}
+  .case,.stage.is-leaving .case,.stage.is-entering .case{transform:none;transition:opacity .2s}
   .case:hover,.case:focus-visible{transform:none}
-  .disc:hover,.disc:focus-visible{transform:translateX(calc(var(--w) * .55))}
+  .disc,.stage.is-leaving .disc,.stage.is-entering .disc{transform:translateX(44%);transition:opacity .2s}
+  .disc:hover,.disc:focus-visible{transform:translateX(44%)}
+  .case-wrap.is-pulsing .case,.case-wrap.is-pulsing .disc{animation:none;transform:none}
+  .case-wrap.is-pulsing .disc{transform:translateX(44%)}
   .spine,.spine.active,.spine:hover,.spine:focus-visible,.spine.active:hover{transition:box-shadow .2s;transform:none}
-  .stage-info,.stage.is-leaving .stage-info{transition:opacity .2s;transform:none}
+  .stage-info,.stage.is-leaving .stage-info,.stage.is-entering .stage-info{transition:opacity .2s;transform:none}
   .spine-tip,.spine:first-child .spine-tip,.spine:last-of-type .spine-tip{transition:opacity .2s}
 }
