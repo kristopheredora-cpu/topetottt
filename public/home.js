@@ -116,7 +116,9 @@ if (heroEl) {
 function renderRecentCards() {
   const grid = homeEl("recent-grid");
   if (!grid) return;
-  const list = state.recent.slice(0, 5);
+  // Most recently played first: by the time Steam last saw each game played, then by hours in the last two weeks for games without one.
+  const stamp = (g) => g.lastPlayed || state.games.find((x) => x.appid === g.appid)?.lastPlayed || 0;
+  const list = [...state.recent].sort((a, b) => (stamp(b) - stamp(a)) || ((b.playtimeTwoWeeks || 0) - (a.playtimeTwoWeeks || 0))).slice(0, 5);
   if (!list.length) { grid.classList.add("solo"); grid.innerHTML = '<p class="muted">No recently played games were returned by Steam.</p>'; return; }
   const [first, ...rest] = list;
   const status = (g) => { const key = trackerStatus(g.appid); return { key, label: statusLabels[key] || "Not tracked" }; };
@@ -140,7 +142,8 @@ function renderRecentCards() {
       </span></button>`;
   }).join("");
   grid.classList.toggle("solo", !side);
-  grid.innerHTML = feature + (side ? `<div class="rp-side">${side}</div>` : "");
+  // The side column adapts to how many games there are: 4 = a 2x2 grid, 3 = two cards and one wide card, 2 = two stacked cards, 1 = a single card.
+  grid.innerHTML = feature + (side ? `<div class="rp-side rp-n${rest.length}">${side}</div>` : "");
   grid.querySelectorAll("[data-appid]").forEach((card) => card.addEventListener("click", () => openGame(Number(card.dataset.appid))));
 }
 
@@ -156,7 +159,9 @@ function renderHomeLibrary() {
   const entries = Object.values(state.tracker);
   const completed = entries.filter((e) => e && e.status === "completed").length;
   const backlog = entries.filter((e) => e && e.status === "backlog").length;
-  const covers = sortedByPlaytime().slice(0, 5);
+  // My Top 5 favourites (the list in top5.js), in that order. If none of them are in the library, the most played games stand in.
+  const favourites = (typeof TOP5 !== "undefined" ? TOP5 : []).map((id) => state.games.find((g) => g.appid === id)).filter(Boolean);
+  const covers = favourites.length ? favourites : sortedByPlaytime().slice(0, 5);
   box.innerHTML = `
     <div class="gw">
       <div class="gw-info">
@@ -170,10 +175,13 @@ function renderHomeLibrary() {
         </div>
         <a class="button button-primary gw-cta" href="/library.html">Explore Full Library →<b>${number(total)} games</b></a>
       </div>
+      <div class="gw-right">
+      <p class="gw-label">${favourites.length ? "My Top 5" : "Most played"}</p>
       <div class="gw-covers">
         ${covers.map((g) => `<button class="gw-cover" data-appid="${g.appid}" aria-label="${escapeHtml(g.name)}, ${hours(g.playtimeForever)}">
           ${chainImg([steamArt(g.appid, "library_600x900.jpg"), gameImage(g)])}
           <span class="gw-tip">${escapeHtml(g.name)} · ${hours(g.playtimeForever)}</span></button>`).join("")}
+      </div>
       </div>
     </div>`;
   box.querySelectorAll(".gw-cover").forEach((cover) => cover.addEventListener("click", () => openGame(Number(cover.dataset.appid))));
