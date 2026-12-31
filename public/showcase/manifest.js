@@ -16,7 +16,8 @@ const SHOWCASE_MANIFEST = [
   "the-last-of-us-part-ii",
   "grand-theft-auto-iv",
   "resident-evil-7-biohazard",
-  "resident-evil-village"
+  "resident-evil-village",
+  "marvels-spider-man-remastered"
 ];
 
 // Main photo per game, by Steam appid. The Top 5 and the Showcase slices use these first.
@@ -36,6 +37,7 @@ const GAME_PHOTOS = {
   // 12210: "/media/grand-theft-auto-iv/<file>.jpg", Grand Theft Auto IV (optional: its hero.jpg already falls back to Steam's hero art)
   // 418370: "/media/resident-evil-7-biohazard/<file>.jpg", Resident Evil 7 Biohazard (optional: its hero.jpg already falls back to Steam's hero art)
   // 1196590: "/media/resident-evil-village/<file>.jpg", Resident Evil Village (optional, same fallback)
+  // 1817070: "/media/marvels-spider-man-remastered/<file>.jpg", Marvel's Spider-Man Remastered (optional: its hero.jpg already falls back to Steam's hero art)
   // 271590: "/media/grand-theft-auto-v/<file>.jpg", Grand Theft Auto V
   // 2000950: "/media/call-of-duty-modern-warfare/<file>.jpg", Call of Duty: Modern Warfare
 };

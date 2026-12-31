@@ -30,6 +30,7 @@ The first visit in a browser tab plays the site intro (the name spells out and f
 | Grand Theft Auto IV | 12210 | `games/grand-theft-auto-iv.js` | `themes/grand-theft-auto-iv.css` | `grand-theft-auto-iv/` | Overcast Liberty City; borough sections, LCPD dossier, flip-phone notes; fog, sodium lamp and title slide | Live. Add photos. |
 | Resident Evil 7 Biohazard | 418370 | `games/resident-evil-7-biohazard.js` | `themes/resident-evil-7-biohazard.css` | `resident-evil-7-biohazard/` | Found-footage VHS in the Baker estate; static, REC, flashlight beam, sync-glitch title | Live. Add photos. |
 | Resident Evil Village | 1196590 | `games/resident-evil-village.js` | `themes/resident-evil-village.css` | `resident-evil-village/` | Snowbound gothic village and castle; falling snow, lantern, moonlight sweep, gold-ruled title | Live. Add photos. |
+| Marvel's Spider-Man Remastered | 1817070 | `games/marvels-spider-man-remastered.js` | `themes/marvels-spider-man-remastered.css` | `marvels-spider-man-remastered/` | Manhattan twilight in Advanced Suit colours; viewfinder lock-on, crimson and cyan sweep, title drop | Live. Add photos. |
 | Wuthering Waves | 3513350 | - | - | `wuthering-waves/` | None | Photo only (no showcase). Set in `CARD_PHOTOS`. |
 
 Status values: Idea, In progress, Live, Live + photos, Photo only.
@@ -38,7 +39,7 @@ Status values: Idea, In progress, Live, Live + photos, Photo only.
 
 | Page | File | What's on it |
 |---|---|---|
-| Home | `index.html` | Hero carousel of the games I'm playing, Recently played (a spotlight card and a 2×2 grid), Your library (a gateway card with five top-played covers and a link to the Library page), Showcase (a stage for the selected game and a shelf of case spines; click a spine to bring it to the stage, click the highlighted one again or press Enter to open it; ← → switch game), Insights (the 100% club lists games with every achievement unlocked) |
+| Home | `index.html` | Hero carousel of the games I'm playing, Recently played (a spotlight card and a 2×2 grid, newest first by the time Steam last saw each game played), Your library (a gateway card with my Top 5 covers and a link to the Library page), Showcase (a stage for the selected game and a shelf of case spines; click a spine to bring it to the stage, click the highlighted one again or press Enter to open it; ← → switch game), Insights (the 100% club lists games with every achievement unlocked) |
 | Library | `library.html` | Poster grid like Steam's, with the hours played on each poster; search, sort (including first played), filters (All, Owned, Family, Showcased), size slider |
 | Top 5 | `top5.html` | Top 5 list with a live preview |
 | Achievements | `achievements.html` | Progress across every game, perfect games, latest unlocks |

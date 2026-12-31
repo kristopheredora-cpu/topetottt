@@ -1,0 +1,122 @@
+/* Marvel's Spider-Man Remastered showcase: Manhattan at twilight in the Advanced Suit colours. Scoped to .theme-marvels-spider-man-remastered.
+   Palette: midnight navy #070a14, Oscorp-glass cards #0f1629, Advanced Suit crimson #e23636 / #ff2e3b, web-tech cyan #38bdf8, suit white #f4f7fb.
+   Layout: HUD section labels (HUD 01 · MANHATTAN...), a suit-diagnostic review card with viewfinder corner brackets, a dispatch-feed notes card,
+   screenshots as Photo Mode captures with camera tags and district captions. A faint suit-weave texture replaces grunge. */
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap');
+
+.showcase.theme-marvels-spider-man-remastered{--bg:#070a14;--card:#0f1629;--glass:rgba(15,22,41,.88);--line:rgba(56,189,248,.18);--crimson:#e23636;--crimson2:#ff2e3b;--cyan:#38bdf8;--white:#f4f7fb;--dim:#8b97b0;background:#070a14;color:#f4f7fb;font-family:"Inter",sans-serif}
+.theme-marvels-spider-man-remastered h2,.theme-marvels-spider-man-remastered .sc-ring-num,.theme-marvels-spider-man-remastered .sc-stat strong{font-family:"Saira Condensed",sans-serif}
+
+/* Fine grain over the whole page (below the intro overlay) */
+.showcase.theme-marvels-spider-man-remastered::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+
+/* Hero: golden hour over the skyline, a web-tech mesh, a quiet HUD line */
+.theme-marvels-spider-man-remastered .sc-hero{overflow:hidden}
+.theme-marvels-spider-man-remastered .sc-hero-art{filter:saturate(1.05) contrast(1.06) brightness(.82)}
+.theme-marvels-spider-man-remastered .sc-hero::before{background:radial-gradient(ellipse 50% 55% at 84% 8%,rgba(255,170,80,.3),transparent 68%),radial-gradient(circle at 50% 55%,transparent 38%,#070a14 100%),linear-gradient(90deg,#070a14f2,#070a14a0 52%,transparent),linear-gradient(0deg,#070a14 0,#070a1400 55%)}
+.theme-marvels-spider-man-remastered .sc-hero::after{background-image:repeating-linear-gradient(45deg,rgba(244,247,251,.045) 0 1px,transparent 1px 9px),radial-gradient(rgba(56,189,248,.16) 1px,transparent 1.4px);background-size:auto,22px 22px;animation:spidey-mesh 40s linear infinite}
+@keyframes spidey-mesh{to{background-position:90px 0,22px 22px}}
+.theme-marvels-spider-man-remastered .sc-hero-body::before{content:"HUD 00 · LOCK-ON · MANHATTAN, NYC";display:block;margin-bottom:14px;font:400 14px "Share Tech Mono",monospace;letter-spacing:.34em;color:var(--cyan)}
+.theme-marvels-spider-man-remastered .sc-title{font:800 clamp(40px,7.6vw,96px) "Saira Condensed",sans-serif;line-height:.94;letter-spacing:.03em;text-transform:uppercase;color:var(--white);text-shadow:0 3px 0 #000,0 0 30px rgba(0,0,0,.7)}
+.theme-marvels-spider-man-remastered .sc-title .sc-accent{display:block;width:max-content;margin-top:12px;padding:.1em .55em .08em;background:var(--crimson);color:#fff;font-style:normal;font-size:.3em;font-weight:700;letter-spacing:.42em;text-shadow:none;box-shadow:0 0 24px rgba(226,54,54,.55);transform-origin:left}
+.theme-marvels-spider-man-remastered .sc-title::after{content:"";display:block;width:min(420px,72%);height:1px;margin-top:14px;background:var(--white);box-shadow:0 0 10px rgba(244,247,251,.6);transform-origin:left}
+.theme-marvels-spider-man-remastered .sc-tagline{font:400 20px "Share Tech Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#cfe9fb}
+.theme-marvels-spider-man-remastered .sc-back{border-radius:2px;border:1px solid rgba(56,189,248,.4);background:#070a14cc;color:var(--dim);font:400 14px "Share Tech Mono",monospace;letter-spacing:.18em;text-transform:uppercase}
+.theme-marvels-spider-man-remastered .sc-back:hover{border-color:var(--cyan);color:var(--white)}
+.theme-marvels-spider-man-remastered .sc-btn{border-radius:2px;border:1px solid var(--crimson);background:var(--crimson);color:#fff;box-shadow:none;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.theme-marvels-spider-man-remastered .sc-btn:hover{background:var(--crimson2);border-color:var(--crimson2)}
+.theme-marvels-spider-man-remastered .sc-btn.ghost{background:transparent;color:var(--white);border-color:#f4f7fb66}
+.theme-marvels-spider-man-remastered .sc-done-pill{border-radius:2px;background:var(--cyan);color:#04101c;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 0 26px rgba(56,189,248,.5)}
+
+/* HUD section labels */
+.theme-marvels-spider-man-remastered .sc-body{background:linear-gradient(180deg,#070a14,#060912)}
+.theme-marvels-spider-man-remastered .sc-body h3{display:flex;align-items:center;gap:14px;font:400 13px "Share Tech Mono",monospace;letter-spacing:.26em;text-transform:uppercase;color:var(--dim)}
+.theme-marvels-spider-man-remastered .sc-body h3::before{padding-left:10px;border-left:3px solid var(--crimson);color:var(--cyan);font:400 15px "Share Tech Mono",monospace;letter-spacing:.22em}
+.theme-marvels-spider-man-remastered .sc-body h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(244,247,251,.5),transparent)}
+.theme-marvels-spider-man-remastered .sc-body>div>h3::before{content:"HUD 01 · MANHATTAN"}
+.theme-marvels-spider-man-remastered .sc-notes h3::before{content:"HUD 04 · DISPATCH"}
+.theme-marvels-spider-man-remastered .sc-ach-head h3::before{content:"HUD 03 · SUIT ARCHIVE"}
+.theme-marvels-spider-man-remastered .sc-gallery h3::before{content:"HUD 05 · PHOTO MODE"}
+.theme-marvels-spider-man-remastered .sc-desc{max-width:none;padding:22px 24px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 1px,transparent 1px 7px),var(--glass);border:1px solid var(--line);border-radius:2px;color:#d3dbea;font-size:15.5px;line-height:1.8}
+
+/* Stats */
+.theme-marvels-spider-man-remastered .sc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.theme-marvels-spider-man-remastered .sc-stats::before{content:"HUD 02 · THE LAB";grid-column:1/-1;padding-left:10px;border-left:3px solid var(--crimson);font:400 15px "Share Tech Mono",monospace;letter-spacing:.22em;color:var(--cyan)}
+.theme-marvels-spider-man-remastered .sc-stat{position:relative;padding:16px 16px 14px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 1px,transparent 1px 7px),var(--glass);border:1px solid var(--line);border-top:2px solid var(--cyan);border-radius:2px}
+.theme-marvels-spider-man-remastered .sc-stat span{font:400 12px "Share Tech Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.theme-marvels-spider-man-remastered .sc-stat strong{position:relative;display:inline-block;isolation:isolate;font-size:32px;font-weight:700;color:var(--white);font-variant-numeric:tabular-nums}
+.theme-marvels-spider-man-remastered .sc-stat:nth-of-type(4){border-top-color:var(--crimson)}
+.theme-marvels-spider-man-remastered .sc-stat:nth-of-type(4) strong::before{content:"";position:absolute;left:-8px;right:-8px;bottom:3px;height:42%;z-index:-1;background:linear-gradient(90deg,var(--crimson),var(--cyan));opacity:.6;box-shadow:0 0 18px rgba(226,54,54,.5),0 0 18px rgba(56,189,248,.4)}
+
+/* The review: a suit diagnostic file with viewfinder brackets */
+.theme-marvels-spider-man-remastered .sc-review{position:relative;margin:30px 0;padding:76px 28px 20px;background:linear-gradient(#f4f7fb,#f4f7fb) left top/14px 2px no-repeat,linear-gradient(#38bdf8,#38bdf8) left top/2px 14px no-repeat,linear-gradient(#f4f7fb,#f4f7fb) right top/14px 2px no-repeat,linear-gradient(#38bdf8,#38bdf8) right top/2px 14px no-repeat,linear-gradient(#f4f7fb,#f4f7fb) left bottom/14px 2px no-repeat,linear-gradient(#38bdf8,#38bdf8) left bottom/2px 14px no-repeat,linear-gradient(#f4f7fb,#f4f7fb) right bottom/14px 2px no-repeat,linear-gradient(#38bdf8,#38bdf8) right bottom/2px 14px no-repeat,repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 1px,transparent 1px 7px),var(--glass);border:1px solid var(--line);border-radius:2px;color:#dbe3f2;font:400 15px/1.75 "Share Tech Mono",monospace;letter-spacing:.02em}
+.theme-marvels-spider-man-remastered .sc-review::before{content:"SPIDER-TECH // REVIEW LOG\A DAILY BUGLE FIELD FILE · CASE 1817070";white-space:pre;position:absolute;left:0;right:0;top:0;padding:14px 28px 12px;background:linear-gradient(90deg,rgba(226,54,54,.28),rgba(56,189,248,.12) 70%,transparent);border-bottom:1px solid var(--line);color:var(--white);font:400 14px/1.7 "Share Tech Mono",monospace;letter-spacing:.2em}
+.theme-marvels-spider-man-remastered .sc-review::after{content:"● LIVE";position:absolute;right:20px;top:14px;font:400 13px "Share Tech Mono",monospace;letter-spacing:.2em;color:var(--crimson2)}
+.theme-marvels-spider-man-remastered .sc-review small{display:block;margin-top:16px;padding-top:10px;border-top:1px dashed rgba(56,189,248,.28);font:400 12px "Share Tech Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+
+/* The notes: a crime dispatch feed */
+.theme-marvels-spider-man-remastered .sc-notes{max-width:600px;margin:0 0 32px;padding:0;background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:2px;box-shadow:0 14px 34px #0009}
+.theme-marvels-spider-man-remastered .sc-notes::before{content:"DISPATCH // TRACKER NOTES      ● LIVE FEED";display:block;padding:10px 18px;background:rgba(56,189,248,.1);border-bottom:1px solid var(--line);font:400 13px "Share Tech Mono",monospace;letter-spacing:.2em;color:var(--cyan)}
+.theme-marvels-spider-man-remastered .sc-notes h3{margin:0;padding:14px 18px 0;font-size:11px}
+.theme-marvels-spider-man-remastered .sc-notes p{margin:0;padding:10px 18px 18px;font:400 15px/1.7 "Share Tech Mono",monospace;color:#cfe9fb;white-space:pre-wrap;overflow-wrap:anywhere}
+.theme-marvels-spider-man-remastered .sc-notes p::before{content:"NYPD ▸ ";color:var(--crimson2)}
+
+/* Cover and details */
+.theme-marvels-spider-man-remastered .sc-aside::before{content:"SUIT ID · SPIDER-MAN // 1817070";padding-bottom:10px;border-bottom:1px solid var(--line);font:400 13px "Share Tech Mono",monospace;letter-spacing:.2em;color:var(--cyan)}
+.showcase.theme-marvels-spider-man-remastered .sc-cover{border:1px solid var(--line);border-radius:2px;box-shadow:0 20px 40px #000c,0 0 0 4px #070a14,0 0 0 5px rgba(226,54,54,.5);filter:saturate(1.05)}
+.theme-marvels-spider-man-remastered .sc-details{gap:0}
+.theme-marvels-spider-man-remastered .sc-details>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(56,189,248,.14)}
+.theme-marvels-spider-man-remastered .sc-details dt{font:400 12px "Share Tech Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.theme-marvels-spider-man-remastered .sc-details dd{margin:0;text-align:right;font-size:13px;color:var(--white)}
+
+/* Achievements */
+.theme-marvels-spider-man-remastered .sc-ach{background:var(--card);border:1px solid var(--line);border-radius:2px}
+.showcase.done.theme-marvels-spider-man-remastered .sc-ach{border-color:var(--crimson);box-shadow:0 0 40px rgba(226,54,54,.22)}
+.showcase.theme-marvels-spider-man-remastered:not(.done) .sc-ring .val{stroke:var(--cyan);filter:drop-shadow(0 0 6px rgba(56,189,248,.5))}
+.theme-marvels-spider-man-remastered .sc-ring .track{stroke:#ffffff14}
+.theme-marvels-spider-man-remastered .sc-ring-num{font-size:32px;font-weight:800;color:var(--white)}
+.theme-marvels-spider-man-remastered .sc-complete{border-radius:2px;border:1px solid var(--crimson);background:rgba(226,54,54,.12);color:#ff7a82;font:700 14px "Share Tech Mono",monospace;letter-spacing:.26em;text-transform:uppercase}
+.theme-marvels-spider-man-remastered .sc-featured{margin:20px 0 6px;padding:16px;border:1px solid var(--line);background:var(--bg)}
+.theme-marvels-spider-man-remastered .sc-featured h4{margin:0 0 14px;font:400 13px "Share Tech Mono",monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan)}
+.theme-marvels-spider-man-remastered .sc-featured-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.theme-marvels-spider-man-remastered .sc-fa{position:relative;display:flex;flex-direction:column;gap:7px;padding:14px 12px;border:1px solid #ffffff14;background:var(--card)}
+.theme-marvels-spider-man-remastered .sc-fa img{width:46px;height:46px;object-fit:cover;filter:grayscale(1) brightness(.65)}
+.theme-marvels-spider-man-remastered .sc-fa strong{font:700 14px "Saira Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.theme-marvels-spider-man-remastered .sc-fa small{font-size:11px;line-height:1.4;color:var(--dim)}
+.theme-marvels-spider-man-remastered .sc-fa .mark{position:absolute;top:8px;right:10px;color:var(--cyan)}
+.theme-marvels-spider-man-remastered .sc-fa.unlocked{border-color:rgba(56,189,248,.45)}
+.theme-marvels-spider-man-remastered .sc-fa.unlocked img{filter:none}
+.theme-marvels-spider-man-remastered .sc-chip{border-radius:2px;font:400 12px "Share Tech Mono",monospace;letter-spacing:.2em;text-transform:uppercase}
+.theme-marvels-spider-man-remastered .sc-chip.active{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.theme-marvels-spider-man-remastered .sc-ach-grid{grid-template-columns:1fr 1fr;gap:6px}
+.theme-marvels-spider-man-remastered .sc-ach-tile{border-radius:2px;border:1px solid #ffffff12;background:transparent}
+.theme-marvels-spider-man-remastered .sc-ach-tile.unlocked{border-left:3px solid var(--crimson);background:rgba(226,54,54,.07)}
+.theme-marvels-spider-man-remastered .sc-ach-tile img{border-radius:2px}
+.theme-marvels-spider-man-remastered .sc-ach-tile.locked img{filter:grayscale(1) brightness(.7);opacity:.5}
+.theme-marvels-spider-man-remastered .sc-ach-tile .mark{font-size:12px;color:var(--cyan)}
+
+/* Screenshots: Photo Mode captures */
+.theme-marvels-spider-man-remastered .sc-gallery figure{--b1:#f4f7fb;--b2:#f4f7fb;position:relative;border-radius:0;border:1px solid rgba(244,247,251,.35);background:#04060c;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.theme-marvels-spider-man-remastered .sc-gallery figure img{filter:saturate(.85) contrast(.96) blur(.5px);transition:filter .4s}
+.theme-marvels-spider-man-remastered .sc-gallery figure:hover{transform:translateY(-4px);box-shadow:0 14px 30px #000a,0 0 24px rgba(56,189,248,.25)}
+.theme-marvels-spider-man-remastered .sc-gallery figure:hover,.theme-marvels-spider-man-remastered .sc-gallery figure.zoom{--b1:#38bdf8;--b2:#e23636}
+.theme-marvels-spider-man-remastered .sc-gallery figure:hover img,.theme-marvels-spider-man-remastered .sc-gallery figure.zoom img{filter:none}
+.theme-marvels-spider-man-remastered .sc-gallery figure::before{content:"ISO 400 · f/2.8";position:absolute;inset:8px;z-index:1;padding:8px 10px;pointer-events:none;background:linear-gradient(var(--b1),var(--b1)) left top/18px 2px no-repeat,linear-gradient(var(--b1),var(--b1)) left top/2px 18px no-repeat,linear-gradient(var(--b2),var(--b2)) right top/18px 2px no-repeat,linear-gradient(var(--b2),var(--b2)) right top/2px 18px no-repeat,linear-gradient(var(--b2),var(--b2)) left bottom/18px 2px no-repeat,linear-gradient(var(--b2),var(--b2)) left bottom/2px 18px no-repeat,linear-gradient(var(--b1),var(--b1)) right bottom/18px 2px no-repeat,linear-gradient(var(--b1),var(--b1)) right bottom/2px 18px no-repeat;color:rgba(244,247,251,.85);font:400 11px "Share Tech Mono",monospace;letter-spacing:.16em;text-shadow:0 1px 3px #000}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(even)::before{content:"NYC · CAM · 1/250"}
+.theme-marvels-spider-man-remastered .sc-gallery figure::after{position:absolute;left:18px;bottom:16px;z-index:2;padding:2px 9px;background:#070a14d9;border-left:2px solid var(--crimson);color:var(--white);font:700 12px "Saira Condensed",sans-serif;letter-spacing:.24em;text-shadow:none;transition:background .3s}
+.theme-marvels-spider-man-remastered .sc-gallery figure:hover::after{background:var(--crimson)}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(1)::after{content:"MIDTOWN · 01"}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(2)::after{content:"FINANCIAL DISTRICT · 02"}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(3)::after{content:"TIMES SQUARE · 03"}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(4)::after{content:"HELL'S KITCHEN · 04"}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(5)::after{content:"HARLEM · 05"}
+.theme-marvels-spider-man-remastered .sc-gallery-grid figure:nth-child(6)::after{content:"CENTRAL PARK · 06"}
+
+@media(max-width:900px){.theme-marvels-spider-man-remastered .sc-ach-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.theme-marvels-spider-man-remastered .sc-stats{grid-template-columns:1fr 1fr}.theme-marvels-spider-man-remastered .sc-review::after{display:none}}
+@media(prefers-reduced-motion:reduce){.theme-marvels-spider-man-remastered .sc-hero::after{animation:none}.theme-marvels-spider-man-remastered .sc-gallery figure,.theme-marvels-spider-man-remastered .sc-gallery figure img{transition:none}.theme-marvels-spider-man-remastered .sc-gallery figure:hover{transform:none}}
+
+/* Library card */
+.showcase-card.theme-marvels-spider-man-remastered{border-bottom-color:#e23636}
+.showcase-card.theme-marvels-spider-man-remastered .card-badge{border-radius:2px;background:#e23636;color:#fff;font-family:"Saira Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.showcase-card.theme-marvels-spider-man-remastered.done{border-bottom-color:#38bdf8}
