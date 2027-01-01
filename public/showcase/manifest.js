@@ -14,7 +14,7 @@ const SHOWCASE_MANIFEST = [
   "grand-theft-auto-v",
   "the-last-of-us-part-i",
   "the-last-of-us-part-ii",
-  "grand-theft-auto-iv",
+"grand-theft-auto-iv",
   "resident-evil-7-biohazard",
   "resident-evil-village",
   "marvels-spider-man-remastered"
@@ -45,5 +45,7 @@ const GAME_PHOTOS = {
 // Games Steam has no usable art for. These photos show everywhere the game appears
 // (library, recently played, wall, insights, tracker). Not a showcase, just a photo.
 const CARD_PHOTOS = {
-  3513350: "/media/wuthering-waves/wuthering.jpg" // Wuthering Waves
+  3513350: "/media/wuthering-waves/wuthering.jpg", // Wuthering Waves
+  4704690: "/media/meccha/meccha.png", // Meccha
+  3472040: "/media/nba-2k26/nba2k26.png" // NBA 2K26
 };
