@@ -90,7 +90,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em}
 .fl b{font-size:13px;font-weight:500}
 .drawer-sep{height:1px;margin:12px 14px;background:var(--line)}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
-.s-backlog{background:#f0b44c}.s-playing{background:var(--ok)}.s-completed{background:var(--blue)}.s-paused{background:var(--accent)}.s-dropped{background:#7c76a6}.s-untracked{background:#3b3460}
+.s-backlog{background:#f0b44c}.s-playing{background:var(--ok)}.s-completed{background:var(--blue)}.s-paused{background:var(--accent)}.s-dropped{background:#7c76a6}.s-online{background:#22d3ee}.s-untracked{background:#3b3460}
 
 /* Layout */
 main{max-width:var(--page-w);margin:auto;padding:0 clamp(14px,3vw,36px) 40px}
@@ -470,7 +470,7 @@ body[data-page="library"] main{max-width:min(2400px,100%);padding-inline:clamp(1
 .tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .tr-item{--st:#7f7aa6;display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;padding:16px;border-radius:20px;border:1px solid var(--line);border-left:4px solid var(--st);background:var(--panel);transition:transform .25s,border-color .25s,box-shadow .25s}
 .tr-item:hover{transform:translateY(-3px);border-color:var(--st);box-shadow:0 18px 40px #0008}
-.tr-item.st-backlog{--st:#f0b44c}.tr-item.st-playing{--st:var(--ok)}.tr-item.st-completed{--st:var(--blue)}.tr-item.st-paused{--st:var(--accent)}.tr-item.st-dropped{--st:#7c76a6}
+.tr-item.st-backlog{--st:#f0b44c}.tr-item.st-playing{--st:var(--ok)}.tr-item.st-completed{--st:var(--blue)}.tr-item.st-paused{--st:var(--accent)}.tr-item.st-dropped{--st:#7c76a6}.tr-item.st-online{--st:#22d3ee}
 .tr-poster{width:104px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--panel2);box-shadow:0 14px 30px #0009}
 .tr-body{display:flex;flex-direction:column;min-width:0}
 .tr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -799,3 +799,11 @@ html.is-owner .gd-token{display:none}
 .rp-side.rp-n1 .rp-name,.rp-side.rp-n2 .rp-name{font-size:16px}
 @media(max-width:1000px){.rp-side.rp-n1{align-content:start}}
 @media(max-width:620px){.rp-side.rp-n3 .rp-mini:last-child{grid-column:auto}}
+
+/* The "Online" status (multiplayer, competitive and other games that are never finished) */
+.pill.online{background:#22d3ee1f;color:#67e8f9}
+.stage-badge[data-status=online]{background:rgba(34,211,238,.12);color:#a5f3fc;box-shadow:inset 0 0 0 1px rgba(34,211,238,.4)}
+/* Tracker form: untrack by unselecting, with a clear state on the button */
+.gd-track-hint{margin:-2px 0 2px;font-size:12px}
+.gd-form .button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.button.button-danger{background:linear-gradient(135deg,#9f1239,#e11d48);box-shadow:0 10px 26px #e11d4833}

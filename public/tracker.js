@@ -30,7 +30,7 @@ function trRenderSummary(all) {
   const rated = all.map((x) => trRatingOf(x.entry)).filter((r) => r !== null);
   const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "—";
   const count = (s) => all.filter((x) => x.entry.status === s).length;
-  const started = all.length - count("backlog");
+  const started = all.length - count("backlog") - count("online"); // online games are never really finished, so they stay out of the completion rate
   const rate = started ? `${Math.round((count("completed") / started) * 100)}%` : "—";
   const reviews = all.filter((x) => x.entry.review && x.entry.review.trim()).length;
   const hrs = Math.round(all.reduce((sum, x) => sum + (x.game.playtimeForever || 0), 0) / 60).toLocaleString();

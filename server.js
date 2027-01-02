@@ -375,6 +375,7 @@ async function loadGames() {
     name: game.name || `App ${game.appid}`,
     playtimeForever: game.playtime_forever || 0,
     playtimeTwoWeeks: game.playtime_2weeks || 0,
+    lastPlayed: game.rtime_last_played || 0, // Unix time (seconds) when Steam last saw this game played, 0 if never or unknown
     imgIconUrl: game.img_icon_url
       ? `https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${game.img_icon_url}.jpg`
       : null,
@@ -458,23 +459,34 @@ app.get("/api/history", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+// Recently played: strictly by the time each game was last played (rtime_last_played), newest first.
+// Games with no timestamp are ordered by their hours in the last two weeks instead. If Steam sends no timestamps at all,
+// this falls back to Steam's own recently-played list, ordered by those two-week hours.
+const byRecent = (a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0) || (b.playtimeTwoWeeks || 0) - (a.playtimeTwoWeeks || 0);
 app.get("/api/recent", async (req, res, next) => {
   try {
     const recent = await cached("recent", async () => {
-      const data = await steamGet("/IPlayerService/GetRecentlyPlayedGames/v1/", {
-        steamid: STEAM_ID,
-        count: 10
-      });
+      const games = await cached("games", loadGames);
+      const stamped = games.filter((game) => game.lastPlayed > 0);
+      if (stamped.length) {
+        return [...games]
+          .filter((game) => game.lastPlayed > 0 || game.playtimeTwoWeeks > 0)
+          .sort(byRecent)
+          .slice(0, 10)
+          .map(({ appid, name, playtimeForever, playtimeTwoWeeks, lastPlayed, imgIconUrl, storeUrl }) => ({ appid, name, playtimeForever, playtimeTwoWeeks, lastPlayed, imgIconUrl, storeUrl }));
+      }
+      const data = await steamGet("/IPlayerService/GetRecentlyPlayedGames/v1/", { steamid: STEAM_ID, count: 10 });
       return (data?.response?.games || []).map((game) => ({
         appid: game.appid,
         name: game.name || `App ${game.appid}`,
         playtimeForever: game.playtime_forever || 0,
         playtimeTwoWeeks: game.playtime_2weeks || 0,
+        lastPlayed: 0,
         imgIconUrl: game.img_icon_url
           ? `https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${game.img_icon_url}.jpg`
           : null,
         storeUrl: `https://store.steampowered.com/app/${game.appid}/`
-      }));
+      })).sort(byRecent);
     });
     res.json(recent);
   } catch (error) { next(error); }
@@ -553,14 +565,14 @@ app.put("/api/tracker/:appid", requireAdmin, async (req, res, next) => {
     const appid = safeInt(req.params.appid, 1, 2147483647);
     if (!appid) return res.status(400).json({ error: "Invalid app ID." });
 
-    const allowedStatuses = new Set(["backlog", "playing", "completed", "paused", "dropped"]);
+    const allowedStatuses = new Set(["backlog", "playing", "completed", "paused", "dropped", "online"]);
     const status = req.body?.status;
     const rating = req.body?.rating;
     const review = req.body?.review;
     const notes = req.body?.notes;
 
     if (!allowedStatuses.has(status)) {
-      return res.status(400).json({ error: "Status must be backlog, playing, completed, paused, or dropped." });
+      return res.status(400).json({ error: "Status must be backlog, playing, completed, paused, dropped, or online." });
     }
     if (rating !== null && rating !== undefined && (typeof rating !== "number" || rating < 0 || rating > 10)) {
       return res.status(400).json({ error: "Rating must be a number from 0 to 10, or null." });
@@ -584,6 +596,19 @@ app.put("/api/tracker/:appid", requireAdmin, async (req, res, next) => {
     };
     await writeTracker(tracker);
     res.json({ ok: true, entry: tracker[String(appid)] });
+  } catch (error) { next(error); }
+});
+
+// Untrack a game: removes its tracker entry (status, rating, review, notes and any first played date I set).
+app.delete("/api/tracker/:appid", requireAdmin, async (req, res, next) => {
+  try {
+    const appid = safeInt(req.params.appid, 1, 2147483647);
+    if (!appid) return res.status(400).json({ error: "Invalid app ID." });
+    const tracker = await readTracker();
+    const existed = Object.prototype.hasOwnProperty.call(tracker, String(appid));
+    delete tracker[String(appid)];
+    if (existed) await writeTracker(tracker);
+    res.json({ ok: true, removed: existed });
   } catch (error) { next(error); }
 });
 

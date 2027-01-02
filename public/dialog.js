@@ -49,6 +49,13 @@ function showLoginNeeded(form, message) {
   toast(message);
 }
 
+// An extra tracker status for online, multiplayer and competitive games that are never really "finished".
+// statusLabels lives in app.js, so it is added here; if data already loaded before this script ran, the page is drawn again.
+if (!statusLabels.online) {
+  statusLabels.online = "Online";
+  if (state.games && state.games.length) { try { renderRecent(); } catch (error) { console.error(error); } }
+}
+
 let dialogSaving = false;
 async function saveFromDialog(form) {
   if (dialogSaving) return; // a save is already in flight
@@ -68,6 +75,11 @@ async function saveFromDialog(form) {
     rating = Number(ratingText);
     if (!Number.isFinite(rating) || rating < 0 || rating > 10) return fail("Rating must be a number from 0 to 10.");
   }
+  const untrack = !data.get("status");
+  const current = state.tracker[String(game.appid)];
+  if (untrack && !current) return fail("Pick a status to track this game.");
+  if (untrack && (typeof current.rating === "number" || (current.review || "").trim() || (current.notes || "").trim())
+      && !confirm(`Remove ${game.name} from your tracker? Its rating, review and notes will be deleted.`)) return;
   const payload = { status: data.get("status"), rating, review: String(data.get("review") || ""), notes: String(data.get("notes") || ""), firstPlayed: String(data.get("firstPlayed") || "") };
 
   dialogSaving = true;
@@ -75,9 +87,9 @@ async function saveFromDialog(form) {
   if (button) { button.disabled = true; button.textContent = "Saving…"; }
   try {
     const response = await fetch(`/api/tracker/${game.appid}`, {
-      method: "PUT",
+      method: untrack ? "DELETE" : "PUT",
       headers: { "Content-Type": "application/json", "x-admin-token": token },
-      body: JSON.stringify(payload),
+      body: untrack ? undefined : JSON.stringify(payload),
       signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
     });
     const result = await response.json().catch(() => ({}));
@@ -95,10 +107,11 @@ async function saveFromDialog(form) {
     state.adminToken = token;
     try { sessionStorage.setItem("portfolioAdminToken", token); } catch (error) { /* ignore */ }
     document.documentElement.classList.add("is-owner");
-    state.tracker[String(game.appid)] = result.entry;
+    if (untrack) delete state.tracker[String(game.appid)];
+    else state.tracker[String(game.appid)] = result.entry;
     try { state.games = (await api("/api/games")).games; } catch (error) { /* the old dates stay until the next refresh */ }
     [renderStats, renderLibrary, renderTracker].forEach((render) => { try { render(); } catch (error) { console.error(error); } });
-    toast("Tracker entry saved.");
+    toast(untrack ? "Removed from your tracker." : "Tracker entry saved.");
     $("#game-dialog").close();
   } catch (error) {
     fail(error.name === "TimeoutError" ? "The server took too long to answer. Try again." : (error.message || "Could not save."));
@@ -113,7 +126,7 @@ openGame = async function (appid) {
     || state.recent.find((item) => item.appid === appid)
     || { appid, name: `Steam App ${appid}`, playtimeForever: 0, playtimeTwoWeeks: 0 };
   state.selectedGame = game;
-  const entry = state.tracker[String(appid)] || { status: "backlog", rating: null, review: "", notes: "" };
+  const entry = state.tracker[String(appid)] || { status: "", rating: null, review: "", notes: "" };
   const dialog = $("#game-dialog");
   const cdn = `https://cdn.akamai.steamstatic.com/steam/apps/${appid}`;
   const status = trackerStatus(appid);
@@ -155,6 +168,7 @@ openGame = async function (appid) {
           <div class="gd-seg" role="radiogroup" aria-label="Status">
             ${Object.entries(statusLabels).map(([key, label]) => `<label class="gd-opt"><input type="radio" name="status" value="${key}" ${entry.status === key ? "checked" : ""}><span><i class="dot s-${key}"></i>${label}</span></label>`).join("")}
           </div>
+          <p class="muted gd-hint gd-track-hint"></p>
           <div class="form-row">
             <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.5" value="${entry.rating ?? ""}" placeholder="Not rated"></label>
             <label>First played<input name="firstPlayed" type="date" min="1990-01-01" value="${escapeHtml(game.firstPlayedSource === "manual" ? game.firstPlayed : "")}"></label>
@@ -170,6 +184,35 @@ openGame = async function (appid) {
     </div>`;
   dialog.showModal();
   dialog.scrollTop = 0;
+  // Status chips: click the selected one again to unselect it. With nothing selected, saving untracks the game.
+  const trackForm = $("#tracker-form");
+  if (trackForm && trackForm.querySelector) {
+    const radios = [...trackForm.querySelectorAll('input[name="status"]')];
+    const saveButton = trackForm.querySelector("button[type=submit]");
+    const hint = trackForm.querySelector(".gd-track-hint");
+    const wasTracked = Boolean(state.tracker[String(appid)]);
+    const refresh = () => {
+      const chosen = radios.some((r) => r.checked);
+      if (saveButton) {
+        saveButton.disabled = !chosen && !wasTracked;
+        saveButton.classList.toggle("button-danger", !chosen && wasTracked);
+        saveButton.textContent = chosen ? "Save tracker entry" : wasTracked ? "Untrack this game" : "Choose a status to track";
+      }
+      if (hint) hint.textContent = chosen ? "Tap the selected status again to untrack this game."
+        : wasTracked ? "No status selected. Saving removes this game from my tracker, with its rating, review and notes."
+        : "Not tracked. Pick a status to start tracking it.";
+    };
+    radios.forEach((radio) => {
+      radio.dataset.was = radio.checked ? "1" : "0";
+      radio.addEventListener("click", () => {
+        if (radio.dataset.was === "1") { radio.checked = false; radio.dataset.was = "0"; }
+        else { radios.forEach((r) => { r.dataset.was = "0"; }); radio.dataset.was = "1"; }
+        refresh();
+      });
+    });
+    refresh();
+  }
+
   // One save handler for the whole dialog, bound once. Capture phase, so any other submit handler on the form never runs.
   if (!dialog.dataset.saveBound) {
     dialog.dataset.saveBound = "1";

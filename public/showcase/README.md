@@ -44,7 +44,7 @@ Status values: Idea, In progress, Live, Live + photos, Photo only.
 | Top 5 | `top5.html` | Top 5 list with a live preview |
 | Achievements | `achievements.html` | Progress across every game, perfect games, latest unlocks |
 | History | `history.html` | Playtime history: daily and weekly charts, activity calendar, top games |
-| Tracker | `tracker.html` | Summary, tabs, star ratings, reviews, "Pick my next game" |
+| Tracker | `tracker.html` | Summary, tabs (Backlog, Playing, Completed, Paused, Dropped, Online), star ratings, reviews, "Pick my next game". Online is for multiplayer and competitive games. Click the selected status again to untrack a game |
 
 The top bar (search, profile pop-down), slide-out menu, footer and game dialog come from `shell.js`. Edit it once and every page updates. Press `/` anywhere to search.
 

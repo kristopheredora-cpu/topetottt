@@ -35,7 +35,7 @@
     `<a href="${href}" data-nav="${id}"${id === page ? ' class="active" aria-current="page"' : ""}>${icon(id === "top5" ? "trophy" : id)}<span>${label}</span></a>`).join("");
   const filterLink = (href, count, label, left) =>
     `<a class="fl" href="${href}"><span class="fl-name">${left}${label}</span><b data-count="${count}">–</b></a>`;
-  const statusLinks = ["backlog", "playing", "completed", "paused", "dropped"].map((k) =>
+  const statusLinks = ["backlog", "playing", "completed", "paused", "dropped", "online"].map((k) =>
     filterLink(`/library.html?status=${k}`, k, k[0].toUpperCase() + k.slice(1), `<i class="dot s-${k}"></i>`)).join("");
 
   document.body.insertAdjacentHTML("afterbegin", `
@@ -155,7 +155,7 @@
 
   // ---- Owner mode. Everyone can browse; only the owner (who knows ADMIN_TOKEN) can change anything.
   // The class below only shows or hides the edit buttons. The server is what actually refuses changes without the token.
-  async function ownerLogin() {
+  $id("owner-login").addEventListener("click", async () => {
     const token = (prompt("Owner token:") || "").trim();
     if (!token) return;
     try {
@@ -164,20 +164,8 @@
       sessionStorage.setItem("portfolioAdminToken", token);
       location.reload();
     } catch (error) { toast(error.message); }
-  }
-  window.ownerLogin = ownerLogin; // the tracker form uses this too
-  $id("owner-login").addEventListener("click", ownerLogin);
+  });
   $id("owner-logout").addEventListener("click", () => { sessionStorage.removeItem("portfolioAdminToken"); location.reload(); });
-
-  // If a saved owner token is no longer valid (for example ADMIN_TOKEN changed), drop owner mode instead of showing edit buttons that cannot save.
-  if (document.documentElement.classList.contains("is-owner")) {
-    fetch("/api/auth", { headers: { "x-admin-token": sessionStorage.getItem("portfolioAdminToken") || "" } }).then((response) => {
-      if (response.status !== 401) return;
-      sessionStorage.removeItem("portfolioAdminToken");
-      document.documentElement.classList.remove("is-owner");
-      setTimeout(() => { if (typeof toast === "function") toast("Your owner login expired. Use Owner login to edit again."); }, 1500);
-    }).catch(() => { /* offline or blocked: leave things as they are */ });
-  }
 
   // ---- Global search
   const gs = $id("gsearch"), gsInput = $id("gs-input"), gsResults = $id("gs-results");
